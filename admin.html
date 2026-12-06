@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Owner Admin Panel - Arsh Digital Mart</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f3f4f6; }
+  .brand-bg { background-color: #9F2089; }
+  .brand-text { color: #9F2089; }
+  @media print {
+    body * { visibility: hidden; }
+    #printArea, #printArea * { visibility: visible; }
+    #printArea { position: absolute; left: 0; top: 0; width: 100%; }
+  }
+</style>
+</head>
+<body class="min-h-screen">
+
+  <!-- ADMIN PIN LOCK SCREEN -->
+  <div id="lockScreen" class="fixed inset-0 bg-gray-900/95 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
+      <div class="w-14 h-14 brand-bg text-white rounded-2xl flex items-center justify-center mx-auto font-extrabold text-2xl shadow-md">A</div>
+      <h1 class="font-extrabold text-lg text-gray-900 mt-3">Arsh Digital Mart</h1>
+      <p class="text-xs text-gray-500">Owner Control Panel • Imaran Ahamad</p>
+      
+      <div class="mt-5">
+        <label class="text-xs font-bold text-gray-700 block mb-1.5">Enter Owner Security PIN</label>
+        <input type="password" id="pinInput" maxlength="6" placeholder="••••" onkeyup="if(event.key==='Enter') verifyPin()"
+               class="w-full text-center tracking-[0.5em] text-xl font-extrabold border-2 border-gray-200 rounded-xl py-2.5 focus:outline-none focus:border-[#9F2089]">
+        <p class="text-[10px] text-gray-400 mt-1.5">Default PIN: 1234 (Profile tab se badal sakte hain)</p>
+      </div>
+      <button onclick="verifyPin()" class="w-full brand-bg text-white font-bold py-3 rounded-xl mt-4 text-sm shadow-md">Unlock Dashboard</button>
+    </div>
+  </div>
+
+  <!-- MAIN ADMIN DASHBOARD -->
+  <div id="dashboard" class="hidden max-w-5xl mx-auto pb-16">
+    <!-- TOP BAR -->
+    <header class="bg-white border-b border-gray-200 px-4 py-3 sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+      <div class="flex items-center gap-2.5">
+        <div id="adminHeaderAvatar" class="w-9 h-9 brand-bg text-white rounded-xl flex items-center justify-center font-extrabold overflow-hidden shrink-0">A</div>
+        <div>
+          <h1 id="adminHeaderTitle" class="font-extrabold text-sm md:text-base text-gray-900">Arsh Digital Mart — Owner Panel</h1>
+          <p class="text-[11px] text-green-600 font-semibold flex items-center gap-1">
+            <span class="w-2 h-2 bg-green-500 rounded-full inline-block animate-pulse"></span> Live Connected to Firebase
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="index.html" target="_blank" class="bg-purple-50 brand-text text-xs font-bold px-3 py-1.5 rounded-lg border border-purple-200 flex items-center gap-1">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Customer App
+        </a>
+        <button onclick="switchTab('profile')" class="bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
+          <i data-lucide="user-cog" class="w-3.5 h-3.5"></i> Profile
+        </button>
+      </div>
+    </header>
+
+    <!-- STATS CARDS -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 p-4">
+      <div class="bg-white p-3.5 rounded-2xl border border-gray-100 shadow-sm">
+        <p class="text-[11px] text-gray-500 font-semibold">Total Orders</p>
+        <h3 id="statOrders" class="text-xl font-extrabold text-gray-900 mt-0.5">0</h3>
+      </div>
+      <div class="bg-white p-3.5 rounded-2xl border border-gray-100 shadow-sm">
+        <p class="text-[11px] text-gray-500 font-semibold">Total Sales Revenue</p>
+        <h3 id="statRevenue" class="text-xl font-extrabold text-green-600 mt-0.5">₹0</h3>
+      </div>
+      <div class="bg-white p-3.5 rounded-2xl border border-gray-100 shadow-sm">
+        <p class="text-[11px] text-gray-500 font-semibold">Live Products</p>
+        <h3 id="statProducts" class="text-xl font-extrabold brand-text mt-0.5">0</h3>
+      </div>
+      <div class="bg-white p-3.5 rounded-2xl border border-gray-100 shadow-sm">
+        <p class="text-[11px] text-gray-500 font-semibold">Slider Banners</p>
+        <h3 id="statBanners" class="text-xl font-extrabold text-indigo-600 mt-0.5">0</h3>
+      </div>
+    </div>
+
+    <!-- TABS NAVIGATION -->
+    <div class="px-4 flex gap-2 border-b border-gray-200 pb-2 overflow-x-auto">
+      <button onclick="switchTab('orders')" id="tabOrders" class="tab-btn brand-bg text-white px-4 py-2 rounded-xl text-xs font-bold shrink-0">📦 Orders & Billing</button>
+      <button onclick="switchTab('products')" id="tabProducts" class="tab-btn bg-white text-gray-700 px-4 py-2 rounded-xl text-xs font-bold border shrink-0">🛍️ Inventory & Products</button>
+      <button onclick="switchTab('banners')" id="tabBanners" class="tab-btn bg-white text-gray-700 px-4 py-2 rounded-xl text-xs font-bold border shrink-0">🖼️ Home Slider Banners</button>
+      <button onclick="switchTab('coupons')" id="tabCoupons" class="tab-btn bg-white text-gray-700 px-4 py-2 rounded-xl text-xs font-bold border shrink-0">🎟️ Promo Coupons</button>
+      <button onclick="switchTab('profile')" id="tabProfile" class="tab-btn bg-white text-gray-700 px-4 py-2 rounded-xl text-xs font-bold border shrink-0">👤 Store Profile & UPI</button>
+    </div>
+
+    <!-- TAB 1: ORDERS MANAGEMENT -->
+    <div id="secOrders" class="p-4 space-y-3">
+      <div class="flex justify-between items-center">
+        <h2 class="font-extrabold text-sm text-gray-800">Customer Orders (Live)</h2>
+        <button onclick="loadAllAdminData()" class="text-xs font-bold brand-text flex items-center gap-1">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
+        </button>
+      </div>
+      <div id="ordersList" class="space-y-3"></div>
+    </div>
+
+    <!-- TAB 2: INVENTORY & ADD PRODUCT -->
+    <div id="secProducts" class="hidden p-4 space-y-4">
+      <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm">
+        <h2 id="formTitle" class="font-extrabold text-sm text-gray-900 mb-3 flex items-center gap-1.5">
+          <i data-lucide="plus-circle" class="w-4 h-4 brand-text"></i> Add New Product / Service
+        </h2>
+        <input type="hidden" id="editProdId">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] font-bold text-gray-600">Product / Service Name *</label>
+            <input type="text" id="pName" placeholder="e.g. Aay Praman Patra / Shadi Card" class="w-full border rounded-xl px-3 py-2 text-xs mt-1">
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-gray-600">Category *</label>
+            <select id="pCat" class="w-full border rounded-xl px-3 py-2 text-xs mt-1 bg-white">
+              <option value="CSC Services">CSC Services</option>
+              <option value="Printing & Cards">Printing & Cards</option>
+              <option value="Mobile Accessories">Mobile Accessories</option>
+              <option value="CCTV & Security">CCTV & Security</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-gray-600">Selling Price (₹)*</label>
+              <input type="number" id="pPrice" placeholder="100" class="w-full border rounded-xl px-2.5 py-2 text-xs mt-1">
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-gray-600">MRP (₹)</label>
+              <input type="number" id="pMrp" placeholder="150" class="w-full border rounded-xl px-2.5 py-2 text-xs mt-1">
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-gray-600">Min Qty (MOQ)</label>
+              <input type="number" id="pMoq" value="1" min="1" class="w-full border rounded-xl px-2.5 py-2 text-xs mt-1">
+            </div>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-gray-600">Photo Upload (Gallery) ya Image URL</label>
+            <div class="flex gap-2 mt-1">
+              <input type="file" id="pFile" accept="image/*" onchange="compressImageToInput(event, 'pImgUrl', 450)" class="text-xs w-1/2 border rounded-xl p-1.5 bg-gray-50">
+              <input type="text" id="pImgUrl" placeholder="Ya Image Link paste karein" class="text-xs w-1/2 border rounded-xl px-2.5 py-1.5">
+            </div>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-gray-600">Description (Details)</label>
+            <textarea id="pDesc" rows="2" placeholder="Service ya product ke baare mein likhein..." class="w-full border rounded-xl px-3 py-2 text-xs mt-1"></textarea>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-blue-700">Required Documents / Customer Guide (Optional)</label>
+            <textarea id="pDocs" rows="2" placeholder="Jaise: 1. Aadhar Card 2. Photo 3. Ghoshna Patra" class="w-full border border-blue-200 bg-blue-50/30 rounded-xl px-3 py-2 text-xs mt-1"></textarea>
+          </div>
+        </div>
+        <div class="flex items-center justify-between mt-3 pt-3 border-t">
+          <label class="flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer">
+            <input type="checkbox" id="pInStock" checked class="w-4 h-4 accent-[#9F2089]"> In Stock (Available for Customers)
+          </label>
+          <div class="flex gap-2">
+            <button onclick="resetProductForm()" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-100 text-gray-700">Clear</button>
+            <button id="saveProdBtn" onclick="saveProduct()" class="px-5 py-2 rounded-xl text-xs font-bold brand-bg text-white shadow">Save & Publish Live</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- INVENTORY LIST -->
+      <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm">
+        <h3 class="font-extrabold text-sm text-gray-800 mb-3">All Listed Items</h3>
+        <div id="adminProductsList" class="divide-y divide-gray-100"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: HOME SLIDER BANNERS (UP TO 5+ PHOTOS SLIDING ON CUSTOMER HOME) -->
+    <div id="secBanners" class="hidden p-4 space-y-4">
+      <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="font-extrabold text-sm text-gray-900 flex items-center gap-1.5">
+            <i data-lucide="images" class="w-4 h-4 brand-text"></i> Add Home Slider Banner Photo
+          </h2>
+          <span class="text-[11px] font-bold bg-purple-50 brand-text px-2.5 py-0.5 rounded-full">Customer App par Slide hoga</span>
+        </div>
+        <p class="text-xs text-gray-500 mb-3">Yahan aap 5 ya usse zyada promotional banner photos upload kar sakte hain jo customer app ke home screen par upar slide hokar dikhengi.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] font-bold text-gray-600">Banner Photo (Gallery se chunein ya Link daalein) *</label>
+            <div class="flex gap-2 mt-1">
+              <input type="file" id="bFile" accept="image/*" onchange="compressImageToInput(event, 'bImgUrl', 750)" class="text-xs w-1/2 border rounded-xl p-1.5 bg-gray-50">
+              <input type="text" id="bImgUrl" placeholder="Ya Banner Image URL" class="text-xs w-1/2 border rounded-xl px-2.5 py-1.5">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-gray-600">Banner Title (Optional)</label>
+              <input type="text" id="bTitle" placeholder="e.g. Shadi Card Dhamaka" class="w-full border rounded-xl px-2.5 py-2 text-xs mt-1">
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-gray-600">Subtitle (Optional)</label>
+              <input type="text" id="bSubtitle" placeholder="e.g. 100 Cards sirf ₹850 mein" class="w-full border rounded-xl px-2.5 py-2 text-xs mt-1">
+            </div>
+          </div>
+        </div>
+        <button id="saveBannerBtn" onclick="saveBanner()" class="mt-3 brand-bg text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow">
+          + Add Photo to Customer Slider
+        </button>
+      </div>
+
+      <!-- LIST OF ACTIVE SLIDER BANNERS -->
+      <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm">
+        <h3 class="font-extrabold text-sm text-gray-800 mb-3">Live Slider Photos (<span id="bannerCountLabel">0</span>)</h3>
+        <div id="adminBannersList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: PROMO COUPONS -->
+    <div id="secCoupons" class="hidden p-4 space-y-4">
+      <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm max-w-lg">
+        <h2 class="font-extrabold text-sm text-gray-900 mb-3">Create New Discount Coupon</h2>
+        <div class="grid grid-cols-3 gap-2">
+          <input type="text" id="cCode" placeholder="Code (e.g. SHADI10)" class="border rounded-xl px-3 py-2 text-xs uppercase font-bold">
+          <select id="cType" class="border rounded-xl px-2 py-2 text-xs bg-white">
+            <option value="percent">% Discount</option>
+            <option value="flat">Flat ₹ Off</option>
+          </select>
+          <input type="number" id="cVal" placeholder="Value (e.g. 10)" class="border rounded-xl px-3 py-2 text-xs">
+        </div>
+        <button onclick="saveCoupon()" class="mt-3 brand-bg text-white text-xs font-bold px-4 py-2.5 rounded-xl w-full">Activate Coupon</button>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm max-w-lg">
+        <h3 class="font-extrabold text-sm text-gray-800 mb-2">Active Coupons</h3>
+        <div id="couponsList" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <!-- TAB 5: STORE PROFILE, LOGO/PHOTO & UPI SETTINGS -->
+    <div id="secProfile" class="hidden p-4 space-y-4">
+      <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm max-w-2xl">
+        <h2 class="font-extrabold text-base text-gray-900 mb-1 flex items-center gap-2">
+          <i data-lucide="store" class="w-5 h-5 brand-text"></i> Store & Owner Profile Settings
+        </h2>
+        <p class="text-xs text-gray-500 mb-4">Yahan se aap apni Profile/Logo Photo, UPI ID, Mobile Number aur Shop Address badal sakte hain—yeh turant Customer App aur Bills mein update ho jayega.</p>
+
+        <!-- PROFILE PHOTO PREVIEW & UPLOAD -->
+        <div class="flex items-center gap-4 bg-gray-50 p-3.5 rounded-2xl border border-gray-100 mb-4">
+          <div id="profilePhotoPreview" class="w-16 h-16 rounded-2xl brand-bg text-white flex items-center justify-center font-extrabold text-2xl overflow-hidden shrink-0 shadow">A</div>
+          <div class="flex-1">
+            <label class="text-xs font-bold text-gray-700 block mb-1">Profile / Shop Logo Photo</label>
+            <input type="file" accept="image/*" onchange="handleProfilePhotoUpload(event)" class="text-xs border rounded-xl p-1.5 bg-white w-full">
+            <input type="hidden" id="profPhotoUrl">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] font-bold text-gray-600">Store / Mart Name *</label>
+            <input type="text" id="profStoreName" value="Arsh Digital Mart" class="w-full border rounded-xl px-3 py-2 text-xs mt-1 font-semibold">
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-gray-600">Owner Name *</label>
+            <input type="text" id="profOwnerName" value="Imaran Ahamad" class="w-full border rounded-xl px-3 py-2 text-xs mt-1 font-semibold">
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-gray-600">WhatsApp & Contact Mobile Number *</label>
+            <input type="tel" id="profMobile" maxlength="10" value="8573851585" class="w-full border rounded-xl px-3 py-2 text-xs mt-1 font-semibold">
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-purple-800">UPI Payment ID (QR Code ke liye) *</label>
+            <input type="text" id="profUpiId" value="8573851585@ibl" class="w-full border border-purple-200 bg-purple-50/30 rounded-xl px-3 py-2 text-xs mt-1 font-bold">
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-gray-600">Short Location (Header mein dikhega)</label>
+            <input type="text" id="profShortAddr" value="Pakkhopur, Chandauli (232109)" class="w-full border rounded-xl px-3 py-2 text-xs mt-1">
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-gray-600">Full Shop Address (Invoice/Bill par dikhega)</label>
+            <input type="text" id="profFullAddr" value="Pakkhopur Post Kanwar Chahaniya Road Chandauli UP-232109" class="w-full border rounded-xl px-3 py-2 text-xs mt-1">
+          </div>
+        </div>
+
+        <div class="mt-4 pt-4 border-t flex flex-wrap items-center justify-between gap-2">
+          <button onclick="changeAdminPin()" class="bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5">
+            <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Change Admin Security PIN
+          </button>
+          <button id="saveProfileBtn" onclick="saveStoreProfile()" class="brand-bg text-white text-xs font-bold px-6 py-2.5 rounded-xl shadow-md">
+            Save Profile Settings
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- HIDDEN PRINT AREA FOR THERMAL (58mm/80mm) & A4 INVOICE -->
+  <div id="printArea" class="hidden"></div>
+
+<script>
+  const DB_URL = "https://arsh-digital-mart-default-rtdb.asia-southeast1.firebasedatabase.app";
+  let adminProducts = {};
+  let adminOrders = {};
+  let adminCoupons = {};
+  let adminBanners = {};
+  let adminProfile = {
+    storeName: "Arsh Digital Mart",
+    ownerName: "Imaran Ahamad",
+    mobile: "8573851585",
+    upiId: "8573851585@ibl",
+    shortAddress: "Pakkhopur, Chandauli (232109)",
+    fullAddress: "Pakkhopur Post Kanwar Chahaniya Road Chandauli UP-232109",
+    photoUrl: ""
+  };
+
+  function verifyPin() {
+    const savedPin = localStorage.getItem('adm_owner_pin') || '1234';
+    const entered = document.getElementById('pinInput').value.trim();
+    if (entered === savedPin) {
+      document.getElementById('lockScreen').classList.add('hidden');
+      document.getElementById('dashboard').classList.remove('hidden');
+      lucide.createIcons();
+      loadAllAdminData();
+    } else {
+      alert("Galat PIN! Kripya sahi PIN daalein.");
+    }
+  }
+
+  function changeAdminPin() {
+    const newPin = prompt("Naya 4-6 digit Owner PIN daalein:");
+    if (newPin && newPin.trim().length >= 4) {
+      localStorage.setItem('adm_owner_pin', newPin.trim());
+      alert("PIN safaltapoorvak badal diya gaya hai!");
+    }
+  }
+
+  function switchTab(tab) {
+    ['orders', 'products', 'banners', 'coupons', 'profile'].forEach(t => {
+      document.getElementById('sec' + t.charAt(0).toUpperCase() + t.slice(1)).classList.add('hidden');
+      const btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+      btn.classList.remove('brand-bg', 'text-white');
+      btn.classList.add('bg-white', 'text-gray-700', 'border');
+    });
+    document.getElementById('sec' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.remove('hidden');
+    const activeBtn = document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1));
+    activeBtn.classList.add('brand-bg', 'text-white');
+    activeBtn.classList.remove('bg-white', 'text-gray-700', 'border');
+    lucide.createIcons();
+  }
+
+  async function loadAllAdminData() {
+    try {
+      const [pRes, oRes, cRes, bRes, profRes] = await Promise.all([
+        fetch(`${DB_URL}/products.json`),
+        fetch(`${DB_URL}/orders.json`),
+        fetch(`${DB_URL}/coupons.json`),
+        fetch(`${DB_URL}/banners.json`),
+        fetch(`${DB_URL}/profile.json`)
+      ]);
+      adminProducts = (await pRes.json()) || {};
+      adminOrders = (await oRes.json()) || {};
+      adminCoupons = (await cRes.json()) || {};
+      adminBanners = (await bRes.json()) || {};
+      const fetchedProf = await profRes.json();
+      if (fetchedProf) {
+        adminProfile = { ...adminProfile, ...fetchedProf };
+      }
+
+      populateProfileForm();
+      renderAdminStats();
+      renderAdminOrders();
+      renderAdminProducts();
+      renderAdminBanners();
+      renderAdminCoupons();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function populateProfileForm() {
+    document.getElementById('profStoreName').value = adminProfile.storeName || "";
+    document.getElementById('profOwnerName').value = adminProfile.ownerName || "";
+    document.getElementById('profMobile').value = adminProfile.mobile || "";
+    document.getElementById('profUpiId').value = adminProfile.upiId || "";
+    document.getElementById('profShortAddr').value = adminProfile.shortAddress || "";
+    document.getElementById('profFullAddr').value = adminProfile.fullAddress || "";
+    document.getElementById('profPhotoUrl').value = adminProfile.photoUrl || "";
+
+    document.getElementById('adminHeaderTitle').innerText = `${adminProfile.storeName} — Owner Panel`;
+    const prev = document.getElementById('profilePhotoPreview');
+    const topAv = document.getElementById('adminHeaderAvatar');
+    if (adminProfile.photoUrl) {
+      prev.innerHTML = `<img src="${adminProfile.photoUrl}" class="w-full h-full object-cover">`;
+      topAv.innerHTML = `<img src="${adminProfile.photoUrl}" class="w-full h-full object-cover">`;
+    } else {
+      const letter = (adminProfile.storeName || "A").charAt(0).toUpperCase();
+      prev.innerHTML = letter;
+      topAv.innerHTML = letter;
+    }
+  }
+
+  function handleProfilePhotoUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const MAX_W = 250;
+        const scale = MAX_W / img.width;
+        canvas.width = MAX_W;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const base64 = canvas.toDataURL('image/jpeg', 0.8);
+        document.getElementById('profPhotoUrl').value = base64;
+        document.getElementById('profilePhotoPreview').innerHTML = `<img src="${base64}" class="w-full h-full object-cover">`;
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function saveStoreProfile() {
+    const btn = document.getElementById('saveProfileBtn');
+    btn.innerText = "Saving...";
+    btn.disabled = true;
+
+    adminProfile = {
+      storeName: document.getElementById('profStoreName').value.trim() || "Arsh Digital Mart",
+      ownerName: document.getElementById('profOwnerName').value.trim() || "Imaran Ahamad",
+      mobile: document.getElementById('profMobile').value.trim() || "8573851585",
+      upiId: document.getElementById('profUpiId').value.trim() || "8573851585@ibl",
+      shortAddress: document.getElementById('profShortAddr').value.trim(),
+      fullAddress: document.getElementById('profFullAddr').value.trim(),
+      photoUrl: document.getElementById('profPhotoUrl').value.trim()
+    };
+
+    await fetch(`${DB_URL}/profile.json`, {
+      method: 'PUT',
+      body: JSON.stringify(adminProfile)
+    });
+
+    populateProfileForm();
+    btn.innerText = "Save Profile Settings";
+    btn.disabled = false;
+    alert("Store Profile aur UPI settings live update ho gayi hain!");
+  }
+
+  function renderAdminStats() {
+    const ordersArr = Object.values(adminOrders);
+    const prodsArr = Object.values(adminProducts);
+    const bansArr = Object.values(adminBanners);
+    const rev = ordersArr.reduce((s, o) => s + Number(o.total || 0), 0);
+
+    document.getElementById('statOrders').innerText = ordersArr.length;
+    document.getElementById('statRevenue').innerText = `₹${rev}`;
+    document.getElementById('statProducts').innerText = prodsArr.length;
+    document.getElementById('statBanners').innerText = bansArr.length;
+  }
+
+  function renderAdminOrders() {
+    const container = document.getElementById('ordersList');
+    const list = Object.values(adminOrders).reverse();
+    if (list.length === 0) {
+      container.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-xs text-gray-500">Abhi tak koi order nahi aaya hai.</div>`;
+      return;
+    }
+
+    container.innerHTML = list.map(o => `
+      <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm space-y-2.5">
+        <div class="flex flex-wrap justify-between items-start gap-2 border-b pb-2">
+          <div>
+            <span class="font-extrabold text-sm brand-text">${o.orderId}</span>
+            <span class="text-[11px] text-gray-400 ml-2">${new Date(o.createdAt).toLocaleString('en-IN')}</span>
+            <h4 class="font-bold text-sm text-gray-900 mt-0.5">${o.customerName} (${o.customerPhone})</h4>
+            <p class="text-xs text-gray-600">${o.address}, ${o.block} - ${o.pincode}</p>
+            <p class="text-[11px] text-amber-700 font-semibold mt-0.5">Slot: ${o.slot || 'Anytime'} | Pay: ${o.payMode}</p>
+          </div>
+          <div class="text-right">
+            <span class="text-lg font-extrabold text-gray-900">₹${o.total}</span>
+            <select onchange="updateOrderStatus('${o.orderId}', this.value)" class="block mt-1 border border-gray-300 rounded-lg px-2 py-1 text-xs font-bold bg-gray-50">
+              ${['Order Placed', 'Processing / Printing', 'Ready for Pickup', 'Out for Delivery', 'Delivered', 'Cancelled'].map(st => 
+                `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`
+              ).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-gray-50 p-2.5 rounded-xl text-xs space-y-1">
+          ${o.items.map(i => `<div>• <b>${i.name}</b> × ${i.qty} = ₹${i.price * i.qty} ${i.note ? `<span class="text-purple-700">(${i.note})</span>` : ''}</div>`).join('')}
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button onclick="notifyCustomerWhatsApp('${o.orderId}')" class="bg-green-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Notify on WhatsApp
+          </button>
+          <button onclick="printInvoice('${o.orderId}', 'thermal')" class="bg-gray-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Thermal Bill (58mm)
+          </button>
+          <button onclick="printInvoice('${o.orderId}', 'a4')" class="bg-indigo-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> A4 Invoice
+          </button>
+          <button onclick="deleteOrder('${o.orderId}')" class="ml-auto text-red-500 text-xs font-bold px-2 py-1.5">Delete</button>
+        </div>
+      </div>
+    `).join('');
+    lucide.createIcons();
+  }
+
+  async function updateOrderStatus(orderId, newStatus) {
+    await fetch(`${DB_URL}/orders/${orderId}/status.json`, {
+      method: 'PUT',
+      body: JSON.stringify(newStatus)
+    });
+    adminOrders[orderId].status = newStatus;
+    renderAdminStats();
+  }
+
+  function notifyCustomerWhatsApp(orderId) {
+    const o = adminOrders[orderId];
+    if (!o) return;
+    const msg = `Namaste *${o.customerName}* ji,
+` +
+                `Aapke *${adminProfile.storeName}* order *${o.orderId}* ka current status ab *"${o.status}"* hai.
+` +
+                `Total Amount: ₹${o.total}
+` +
+                `Dhanyavaad!
+` +
+                `- *${adminProfile.ownerName}* (${adminProfile.storeName} - ${adminProfile.mobile})`;
+    window.open(`https://wa.me/91${o.customerPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  async function deleteOrder(orderId) {
+    if (!confirm("Kya aap is order ko delete karna chahte hain?")) return;
+    await fetch(`${DB_URL}/orders/${orderId}.json`, { method: 'DELETE' });
+    delete adminOrders[orderId];
+    renderAdminOrders();
+    renderAdminStats();
+  }
+
+  // REUSABLE IMAGE COMPRESSION HELPER
+  function compressImageToInput(event, targetInputId, maxWidth) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const scale = maxWidth / img.width;
+        canvas.width = maxWidth;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const compressedBase64 = canvas.toDataURL('image/jpeg', 0.75);
+        document.getElementById(targetInputId).value = compressedBase64;
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // BANNERS MANAGEMENT
+  async function saveBanner() {
+    const image = document.getElementById('bImgUrl').value.trim();
+    const title = document.getElementById('bTitle').value.trim();
+    const subtitle = document.getElementById('bSubtitle').value.trim();
+
+    if (!image) {
+      alert("Kripya pehle banner ki photo upload karein ya image URL daalein!");
+      return;
+    }
+
+    const btn = document.getElementById('saveBannerBtn');
+    btn.innerText = "Uploading Banner...";
+    btn.disabled = true;
+
+    const id = "ban_" + Date.now();
+    const banObj = { id, image, title, subtitle };
+
+    await fetch(`${DB_URL}/banners/${id}.json`, {
+      method: 'PUT',
+      body: JSON.stringify(banObj)
+    });
+
+    adminBanners[id] = banObj;
+    document.getElementById('bImgUrl').value = '';
+    document.getElementById('bFile').value = '';
+    document.getElementById('bTitle').value = '';
+    document.getElementById('bSubtitle').value = '';
+
+    renderAdminBanners();
+    renderAdminStats();
+    btn.innerText = "+ Add Photo to Customer Slider";
+    btn.disabled = false;
+    alert("Banner photo customer slider mein live add ho gayi hai!");
+  }
+
+  async function deleteBanner(id) {
+    if (!confirm("Kya aap is banner photo ko slider se hatana chahte hain?")) return;
+    await fetch(`${DB_URL}/banners/${id}.json`, { method: 'DELETE' });
+    delete adminBanners[id];
+    renderAdminBanners();
+    renderAdminStats();
+  }
+
+  function renderAdminBanners() {
+    const box = document.getElementById('adminBannersList');
+    const items = Object.values(adminBanners);
+    document.getElementById('bannerCountLabel').innerText = items.length;
+
+    if (items.length === 0) {
+      box.innerHTML = `<p class="text-xs text-gray-500 col-span-full py-4">Abhi koi custom banner upload nahi hai (Default banners dikh rahe hain). Upar se kam se kam 5 photos add karein.</p>`;
+      return;
+    }
+
+    box.innerHTML = items.map((b, idx) => `
+      <div class="border border-gray-200 rounded-xl overflow-hidden bg-gray-50 relative group">
+        <img src="${b.image}" class="w-full h-32 object-cover">
+        <div class="p-2.5">
+          <span class="text-[10px] font-bold bg-purple-100 brand-text px-2 py-0.5 rounded">Slide #${idx + 1}</span>
+          <h4 class="text-xs font-bold text-gray-800 truncate mt-1">${b.title || 'Banner Image'}</h4>
+          <p class="text-[10px] text-gray-500 truncate">${b.subtitle || ''}</p>
+          <button onclick="deleteBanner('${b.id}')" class="mt-2 w-full bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-bold py-1 rounded-lg">Delete Banner</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // PRODUCTS MANAGEMENT
+  async function saveProduct() {
+    const id = document.getElementById('editProdId').value || ('prod_' + Date.now());
+    const name = document.getElementById('pName').value.trim();
+    const category = document.getElementById('pCat').value;
+    const price = Number(document.getElementById('pPrice').value);
+    const mrp = Number(document.getElementById('pMrp').value || price);
+    const moq = Number(document.getElementById('pMoq').value || 1);
+    const image = document.getElementById('pImgUrl').value.trim();
+    const description = document.getElementById('pDesc').value.trim();
+    const docs = document.getElementById('pDocs').value.trim();
+    const inStock = document.getElementById('pInStock').checked;
+
+    if (!name || !price) {
+      alert("Product ka naam aur Selling Price dalna zaroori hai!");
+      return;
+    }
+
+    const btn = document.getElementById('saveProdBtn');
+    btn.innerText = "Publishing...";
+    btn.disabled = true;
+
+    const prodObj = { id, name, category, price, mrp, moq, image, description, docs, inStock };
+    await fetch(`${DB_URL}/products/${id}.json`, {
+      method: 'PUT',
+      body: JSON.stringify(prodObj)
+    });
+
+    adminProducts[id] = prodObj;
+    resetProductForm();
+    renderAdminProducts();
+    renderAdminStats();
+    btn.innerText = "Save & Publish Live";
+    btn.disabled = false;
+    alert("Product live update ho gaya hai!");
+  }
+
+  function editProduct(id) {
+    const p = adminProducts[id];
+    if (!p) return;
+    document.getElementById('formTitle').innerText = "Edit Product: " + p.name;
+    document.getElementById('editProdId').value = p.id;
+    document.getElementById('pName').value = p.name;
+    document.getElementById('pCat').value = p.category;
+    document.getElementById('pPrice').value = p.price;
+    document.getElementById('pMrp').value = p.mrp;
+    document.getElementById('pMoq').value = p.moq || 1;
+    document.getElementById('pImgUrl').value = p.image || '';
+    document.getElementById('pDesc').value = p.description || '';
+    document.getElementById('pDocs').value = p.docs || '';
+    document.getElementById('pInStock').checked = p.inStock !== false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function resetProductForm() {
+    document.getElementById('formTitle').innerHTML = '<i data-lucide="plus-circle" class="w-4 h-4 brand-text"></i> Add New Product / Service';
+    document.getElementById('editProdId').value = '';
+    document.getElementById('pName').value = '';
+    document.getElementById('pPrice').value = '';
+    document.getElementById('pMrp').value = '';
+    document.getElementById('pMoq').value = '1';
+    document.getElementById('pImgUrl').value = '';
+    document.getElementById('pFile').value = '';
+    document.getElementById('pDesc').value = '';
+    document.getElementById('pDocs').value = '';
+    document.getElementById('pInStock').checked = true;
+    lucide.createIcons();
+  }
+
+  async function toggleStock(id) {
+    const current = adminProducts[id].inStock !== false;
+    await fetch(`${DB_URL}/products/${id}/inStock.json`, {
+      method: 'PUT',
+      body: JSON.stringify(!current)
+    });
+    adminProducts[id].inStock = !current;
+    renderAdminProducts();
+  }
+
+  async function deleteProduct(id) {
+    if (!confirm("Kya aap is item ko hamesha ke liye hatana chahte hain?")) return;
+    await fetch(`${DB_URL}/products/${id}.json`, { method: 'DELETE' });
+    delete adminProducts[id];
+    renderAdminProducts();
+    renderAdminStats();
+  }
+
+  function renderAdminProducts() {
+    const list = document.getElementById('adminProductsList');
+    const items = Object.values(adminProducts);
+    if (items.length === 0) {
+      list.innerHTML = `<p class="text-xs text-gray-500 py-4">Koi product listed nahi hai.</p>`;
+      return;
+    }
+
+    list.innerHTML = items.map(p => `
+      <div class="py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="${p.image || 'https://via.placeholder.com/60'}" class="w-12 h-12 rounded-xl object-cover bg-gray-100 shrink-0">
+          <div class="min-w-0">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-50 brand-text">${p.category}</span>
+            <h4 class="text-xs font-bold text-gray-900 truncate mt-0.5">${p.name}</h4>
+            <p class="text-xs font-extrabold text-gray-700">₹${p.price} <span class="text-[10px] font-normal text-gray-400 line-through">₹${p.mrp}</span> ${p.moq > 1 ? `• Min: ${p.moq}` : ''}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="toggleStock('${p.id}')" class="text-[10px] font-bold px-2.5 py-1 rounded-lg ${p.inStock !== false ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'}">
+            ${p.inStock !== false ? 'In Stock' : 'Out of Stock'}
+          </button>
+          <button onclick="editProduct('${p.id}')" class="p-1.5 bg-gray-100 rounded-lg text-gray-700"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+          <button onclick="deleteProduct('${p.id}')" class="p-1.5 bg-red-50 rounded-lg text-red-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+        </div>
+      </div>
+    `).join('');
+    lucide.createIcons();
+  }
+
+  async function saveCoupon() {
+    const code = document.getElementById('cCode').value.trim().toUpperCase();
+    const type = document.getElementById('cType').value;
+    const value = Number(document.getElementById('cVal').value);
+    if (!code || !value) return alert("Coupon code aur value daalein.");
+
+    await fetch(`${DB_URL}/coupons/${code}.json`, {
+      method: 'PUT',
+      body: JSON.stringify({ type, value, active: true })
+    });
+    adminCoupons[code] = { type, value, active: true };
+    document.getElementById('cCode').value = '';
+    document.getElementById('cVal').value = '';
+    renderAdminCoupons();
+  }
+
+  async function deleteCoupon(code) {
+    await fetch(`${DB_URL}/coupons/${code}.json`, { method: 'DELETE' });
+    delete adminCoupons[code];
+    renderAdminCoupons();
+  }
+
+  function renderAdminCoupons() {
+    const box = document.getElementById('couponsList');
+    const codes = Object.keys(adminCoupons);
+    if (codes.length === 0) {
+      box.innerHTML = `<p class="text-xs text-gray-400">Koi active coupon nahi hai.</p>`;
+      return;
+    }
+    box.innerHTML = codes.map(c => `
+      <div class="flex justify-between items-center bg-gray-50 px-3 py-2 rounded-xl border text-xs">
+        <div>
+          <span class="font-extrabold brand-text">${c}</span>
+          <span class="ml-2 text-gray-600">(${adminCoupons[c].type === 'percent' ? adminCoupons[c].value + '% OFF' : '₹' + adminCoupons[c].value + ' OFF'})</span>
+        </div>
+        <button onclick="deleteCoupon('${c}')" class="text-red-500 font-bold">Remove</button>
+      </div>
+    `).join('');
+  }
+
+  function printInvoice(orderId, format) {
+    const o = adminOrders[orderId];
+    if (!o) return;
+    const printArea = document.getElementById('printArea');
+    printArea.classList.remove('hidden');
+
+    if (format === 'thermal') {
+      printArea.innerHTML = `
+        <div style="width: 280px; font-family: monospace; font-size: 12px; padding: 8px; color: #000;">
+          <div style="text-align: center; border-bottom: 1px dashed #000; padding-bottom: 6px;">
+            <strong style="font-size: 15px;">${adminProfile.storeName.toUpperCase()}</strong><br>
+            Prop: ${adminProfile.ownerName}<br>
+            ${adminProfile.fullAddress}<br>
+            Mob: ${adminProfile.mobile}
+          </div>
+          <div style="margin: 6px 0; border-bottom: 1px dashed #000; padding-bottom: 6px;">
+            Bill No: <b>${o.orderId}</b><br>
+            Date: ${new Date(o.createdAt).toLocaleDateString('en-IN')}<br>
+            Cust: ${o.customerName} (${o.customerPhone})<br>
+            Pay: ${o.payMode}
+          </div>
+          <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+            <tr style="border-bottom: 1px solid #000;">
+              <th style="text-align:left;">Item</th>
+              <th>Qty</th>
+              <th style="text-align:right;">Amt</th>
+            </tr>
+            ${o.items.map(i => `
+              <tr>
+                <td>${i.name}</td>
+                <td style="text-align:center;">${i.qty}</td>
+                <td style="text-align:right;">₹${i.price * i.qty}</td>
+              </tr>
+            `).join('')}
+          </table>
+          <div style="border-top: 1px dashed #000; margin-top: 6px; padding-top: 6px; text-align: right;">
+            Subtotal: ₹${o.subtotal}<br>
+            ${o.discount > 0 ? `Discount: -₹${o.discount}<br>` : ''}
+            <strong style="font-size: 14px;">TOTAL: ₹${o.total}</strong>
+          </div>
+          <div style="text-align: center; margin-top: 10px; font-size: 11px;">
+            Thank You! Visit Again.
+          </div>
+        </div>
+      `;
+    } else {
+      printArea.innerHTML = `
+        <div style="max-width: 750px; margin: auto; font-family: sans-serif; padding: 24px; border: 1px solid #ccc; color: #111;">
+          <div style="display: flex; justify-content: space-between; border-bottom: 2px solid #9F2089; padding-bottom: 12px;">
+            <div>
+              <h1 style="margin:0; color:#9F2089; font-size: 24px;">${adminProfile.storeName.toUpperCase()}</h1>
+              <p style="margin:4px 0; font-size: 13px;">Prop: <b>${adminProfile.ownerName}</b> | Mob: <b>${adminProfile.mobile}</b></p>
+              <p style="margin:0; font-size: 12px; color:#555;">${adminProfile.fullAddress}</p>
+            </div>
+            <div style="text-align: right;">
+              <h2 style="margin:0; font-size: 18px;">TAX / RETAIL INVOICE</h2>
+              <p style="margin:4px 0; font-size: 13px;">Order ID: <b>${o.orderId}</b></p>
+              <p style="margin:0; font-size: 12px;">Date: ${new Date(o.createdAt).toLocaleDateString('en-IN')}</p>
+            </div>
+          </div>
+          <div style="margin: 16px 0; background: #f9f9f9; padding: 12px; border-radius: 6px; font-size: 13px;">
+            <b>Billed To:</b> ${o.customerName} | <b>Mobile:</b> ${o.customerPhone}<br>
+            <b>Address:</b> ${o.address}, ${o.block}, Chandauli - ${o.pincode}<br>
+            <b>Payment Mode:</b> ${o.payMode} | <b>Status:</b> ${o.status}
+          </div>
+          <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px;">
+            <thead>
+              <tr style="background: #9F2089; color: white;">
+                <th style="padding: 8px; text-align: left;">#</th>
+                <th style="padding: 8px; text-align: left;">Product / Service</th>
+                <th style="padding: 8px; text-align: center;">Qty</th>
+                <th style="padding: 8px; text-align: right;">Rate</th>
+                <th style="padding: 8px; text-align: right;">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${o.items.map((i, idx) => `
+                <tr style="border-bottom: 1px solid #ddd;">
+                  <td style="padding: 8px;">${idx + 1}</td>
+                  <td style="padding: 8px;">${i.name} ${i.note ? `<br><small style="color:#666;">Note: ${i.note}</small>` : ''}</td>
+                  <td style="padding: 8px; text-align: center;">${i.qty}</td>
+                  <td style="padding: 8px; text-align: right;">₹${i.price}</td>
+                  <td style="padding: 8px; text-align: right;">₹${i.price * i.qty}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <div style="text-align: right; margin-top: 16px; font-size: 14px;">
+            <p style="margin: 4px 0;">Subtotal: ₹${o.subtotal}</p>
+            ${o.discount > 0 ? `<p style="margin: 4px 0; color: green;">Discount (${o.couponCode}): -₹${o.discount}</p>` : ''}
+            <h3 style="margin: 6px 0; font-size: 18px; color: #9F2089;">Grand Total: ₹${o.total}</h3>
+          </div>
+          <div style="margin-top: 40px; display: flex; justify-content: space-between; font-size: 12px; color: #555;">
+            <span>Customer Signature</span>
+            <span>Authorized Signatory (${adminProfile.storeName})</span>
+          </div>
+        </div>
+      `;
+    }
+
+    window.print();
+    setTimeout(() => { printArea.classList.add('hidden'); }, 500);
+  }
+</script>
+</body>
+</html>

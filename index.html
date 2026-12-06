@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Arsh Digital Mart - Online Shopping & CSC Services</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f4f5f7; -webkit-tap-highlight-color: transparent; }
+  .meesho-pink { background-color: #9F2089; }
+  .meesho-text { color: #9F2089; }
+  .meesho-border { border-color: #9F2089; }
+  .hide-scrollbar::-webkit-scrollbar { display: none; }
+  .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .product-card { transition: transform 0.15s ease; }
+  .product-card:active { transform: scale(0.98); }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .slide-up { animation: slideUp 0.25s ease-out forwards; }
+  .banner-slide { transition: opacity 0.45s ease-in-out; }
+</style>
+</head>
+<body class="pb-20 max-w-md mx-auto bg-white min-h-screen shadow-xl relative">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-40 bg-white border-b border-gray-100 px-3 pt-2.5 pb-2 shadow-sm">
+    <div class="flex items-center justify-between mb-2">
+      <div class="flex items-center gap-2">
+        <div id="headerLogoBox" class="w-9 h-9 rounded-xl meesho-pink flex items-center justify-center text-white font-extrabold text-lg shadow-sm overflow-hidden shrink-0">A</div>
+        <div>
+          <h1 id="headerStoreName" class="font-extrabold text-gray-900 text-base leading-tight tracking-tight">Arsh Digital Mart</h1>
+          <p id="headerStoreAddr" class="text-[11px] text-gray-500 flex items-center gap-1">
+            <i data-lucide="map-pin" class="w-3 h-3 meesho-text shrink-0"></i> <span>Pakkhopur, Chandauli (232109)</span>
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openTrackModal()" class="flex items-center gap-1 bg-purple-50 meesho-text px-2.5 py-1.5 rounded-lg text-xs font-bold border border-purple-100">
+          <i data-lucide="truck" class="w-3.5 h-3.5"></i> Track
+        </button>
+        <button onclick="openCart()" class="relative p-2 bg-gray-50 rounded-full hover:bg-gray-100">
+          <i data-lucide="shopping-cart" class="w-5 h-5 text-gray-800"></i>
+          <span id="cartBadge" class="hidden absolute -top-1 -right-1 meesho-pink text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- SEARCH BAR -->
+    <div class="relative">
+      <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-2.5"></i>
+      <input type="text" id="searchInput" oninput="filterProducts()" placeholder="Search CSC, Shadi Card, CCTV, Accessories..." 
+             class="w-full bg-gray-100 text-sm pl-9 pr-3 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#9F2089] focus:bg-white transition">
+    </div>
+  </header>
+
+  <!-- DYNAMIC IMAGE SLIDER BANNER (REPLACED STATIC BANNER) -->
+  <div class="px-3 pt-3">
+    <div id="bannerSliderWrapper" class="relative w-full h-40 rounded-2xl overflow-hidden shadow-md bg-gray-100 border border-gray-100">
+      <div id="bannerSlidesContainer" class="w-full h-full relative">
+        <!-- Slides injected dynamically -->
+      </div>
+      <!-- Prev/Next Controls -->
+      <button onclick="prevBanner()" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/35 hover:bg-black/55 text-white p-1 rounded-full backdrop-blur-sm">
+        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+      </button>
+      <button onclick="nextBanner()" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/35 hover:bg-black/55 text-white p-1 rounded-full backdrop-blur-sm">
+        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+      </button>
+      <!-- Dots Indicator -->
+      <div id="bannerDots" class="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5 z-10"></div>
+      <!-- Active Promo Pill Overlay -->
+      <div id="activePromoBanner" class="hidden absolute top-2 right-2 z-10">
+        <span class="bg-yellow-300/95 text-gray-900 text-[10px] font-extrabold px-2 py-0.5 rounded-md shadow inline-flex items-center gap-1">
+          <i data-lucide="tag" class="w-2.5 h-2.5"></i> Code: <span id="bannerPromoCode"></span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CATEGORIES SLIDER (5 CATEGORIES) -->
+  <div class="px-3 pt-3 pb-2">
+    <div class="flex gap-2 overflow-x-auto hide-scrollbar py-1" id="categoryBar">
+      <button onclick="selectCategory('All')" class="cat-btn active shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold meesho-pink text-white shadow-sm" data-cat="All">All Items</button>
+      <button onclick="selectCategory('CSC Services')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700" data-cat="CSC Services">🏛️ CSC Services</button>
+      <button onclick="selectCategory('Printing & Cards')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700" data-cat="Printing & Cards">🖨️ Printing & Cards</button>
+      <button onclick="selectCategory('Mobile Accessories')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700" data-cat="Mobile Accessories">🎧 Mobile Accessories</button>
+      <button onclick="selectCategory('CCTV & Security')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700" data-cat="CCTV & Security">📹 CCTV & Security</button>
+      <button onclick="selectCategory('Other')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700" data-cat="Other">📦 Other</button>
+    </div>
+  </div>
+
+  <!-- PRODUCT GRID -->
+  <main class="px-3 pt-1">
+    <div class="flex items-center justify-between mb-2">
+      <h3 class="font-bold text-gray-800 text-sm" id="sectionTitle">Products & Services For You</h3>
+      <span class="text-[11px] text-gray-500" id="itemCount">Loading...</span>
+    </div>
+
+    <div id="loadingSkeleton" class="grid grid-cols-2 gap-2.5">
+      <div class="bg-gray-100 h-56 rounded-xl animate-pulse"></div>
+      <div class="bg-gray-100 h-56 rounded-xl animate-pulse"></div>
+      <div class="bg-gray-100 h-56 rounded-xl animate-pulse"></div>
+      <div class="bg-gray-100 h-56 rounded-xl animate-pulse"></div>
+    </div>
+
+    <div id="productGrid" class="grid grid-cols-2 gap-2.5 hidden"></div>
+    
+    <div id="emptyState" class="hidden text-center py-12">
+      <i data-lucide="package-open" class="w-12 h-12 text-gray-300 mx-auto mb-2"></i>
+      <p class="text-sm font-semibold text-gray-500">Koi product nahi mila</p>
+    </div>
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-gray-200 flex justify-around py-2 z-30">
+    <button onclick="resetHome()" class="flex flex-col items-center meesho-text">
+      <i data-lucide="home" class="w-5 h-5"></i>
+      <span class="text-[10px] font-bold mt-0.5">Home</span>
+    </button>
+    <button onclick="openTrackModal()" class="flex flex-col items-center text-gray-500 hover:text-gray-900">
+      <i data-lucide="package-search" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold mt-0.5">Track Order</span>
+    </button>
+    <button onclick="openCart()" class="flex flex-col items-center text-gray-500 hover:text-gray-900 relative">
+      <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold mt-0.5">My Cart</span>
+      <span id="navCartBadge" class="hidden absolute top-0 right-2 meesho-pink text-white text-[9px] font-bold px-1 rounded-full">0</span>
+    </button>
+    <a id="bottomWaHelp" href="https://wa.me/918573851585?text=Namaste%20Arsh%20Digital%20Mart,%20mujhe%20ek%20jaankari%20chahiye." target="_blank" class="flex flex-col items-center text-green-600">
+      <i data-lucide="message-circle" class="w-5 h-5"></i>
+      <span class="text-[10px] font-bold mt-0.5">Help</span>
+    </a>
+  </nav>
+
+  <!-- PRODUCT DETAIL MODAL -->
+  <div id="productModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-end justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-3xl max-h-[90vh] overflow-y-auto slide-up p-4">
+      <div class="flex justify-between items-center pb-2 border-b border-gray-100">
+        <span id="modalCat" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-50 meesho-text"></span>
+        <button onclick="closeProductModal()" class="p-1.5 bg-gray-100 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="mt-3">
+        <img id="modalImg" src="" alt="" class="w-full h-56 object-cover rounded-2xl bg-gray-50 border border-gray-100">
+        <h2 id="modalTitle" class="font-extrabold text-lg text-gray-900 mt-3 leading-snug"></h2>
+        <div class="flex items-baseline gap-2 mt-1">
+          <span id="modalPrice" class="text-2xl font-extrabold text-gray-900"></span>
+          <span id="modalMrp" class="text-sm text-gray-400 line-through"></span>
+          <span id="modalDiscount" class="text-xs font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded"></span>
+        </div>
+        <p id="modalMoqBadge" class="hidden text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg mt-2 inline-block"></p>
+        <p id="modalDesc" class="text-xs text-gray-600 mt-2.5 leading-relaxed"></p>
+
+        <!-- REQUIRED DOCUMENTS GUIDE (FOR CSC / PRINTING) -->
+        <div id="modalDocsBox" class="hidden mt-3 bg-blue-50 border border-blue-100 rounded-xl p-3">
+          <h4 class="text-xs font-extrabold text-blue-900 flex items-center gap-1.5">
+            <i data-lucide="file-check-2" class="w-4 h-4 text-blue-600"></i> Zaroori Documents / Jankari:
+          </h4>
+          <p id="modalDocsText" class="text-xs text-blue-800 mt-1 whitespace-pre-line leading-relaxed"></p>
+        </div>
+
+        <!-- CUSTOM NOTE INPUT -->
+        <div class="mt-3">
+          <label class="text-xs font-bold text-gray-700 block mb-1">Custom Note / Name / Details (Optional):</label>
+          <input type="text" id="modalCustomNote" placeholder="Jaise: Card par likhne wala naam, ya applicant name..." 
+                 class="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-[#9F2089]">
+        </div>
+
+        <!-- QUANTITY & ADD TO CART -->
+        <div class="flex items-center gap-3 mt-4 pt-3 border-t border-gray-100">
+          <div class="flex items-center border border-gray-200 rounded-xl overflow-hidden">
+            <button onclick="changeModalQty(-1)" class="px-3 py-2 bg-gray-50 font-bold text-gray-700">-</button>
+            <span id="modalQty" class="px-3.5 py-2 text-sm font-extrabold">1</span>
+            <button onclick="changeModalQty(1)" class="px-3 py-2 bg-gray-50 font-bold text-gray-700">+</button>
+          </div>
+          <button id="modalAddBtn" onclick="addCurrentProductToCart()" class="flex-1 meesho-pink text-white font-bold py-3 rounded-xl text-sm shadow-md flex items-center justify-center gap-2">
+            <i data-lucide="shopping-cart" class="w-4 h-4"></i> Add to Cart
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CART & CHECKOUT MODAL -->
+  <div id="cartModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-end justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-3xl max-h-[94vh] overflow-y-auto slide-up p-4">
+      <div class="flex justify-between items-center pb-3 border-b border-gray-100 sticky top-0 bg-white z-10">
+        <h2 class="font-extrabold text-base text-gray-900 flex items-center gap-2">
+          <i data-lucide="shopping-bag" class="w-5 meesho-text"></i> Your Cart & Order
+        </h2>
+        <button onclick="closeCart()" class="p-1.5 bg-gray-100 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div id="cartItemsContainer" class="mt-3 space-y-2.5"></div>
+
+      <div id="checkoutSection" class="hidden mt-4 space-y-3">
+        <!-- PROMO CODE BOX -->
+        <div class="bg-purple-50/60 border border-purple-100 p-3 rounded-xl">
+          <label class="text-[11px] font-bold text-gray-700 block mb-1">Have a Promo / Coupon Code?</label>
+          <div class="flex gap-2">
+            <input type="text" id="couponInput" placeholder="Enter code (e.g. SHADI10)" class="flex-1 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs uppercase font-bold">
+            <button onclick="applyCoupon()" class="meesho-pink text-white text-xs font-bold px-3.5 py-1.5 rounded-lg">Apply</button>
+          </div>
+          <p id="couponMsg" class="text-[11px] mt-1 font-semibold hidden"></p>
+        </div>
+
+        <!-- BILL SUMMARY -->
+        <div class="bg-gray-50 p-3 rounded-xl space-y-1.5 text-xs">
+          <div class="flex justify-between text-gray-600"><span>Item Total</span><span id="billSubtotal">₹0</span></div>
+          <div id="discountRow" class="flex justify-between text-green-600 font-bold hidden"><span>Coupon Discount</span><span id="billDiscount">-₹0</span></div>
+          <div class="flex justify-between text-gray-600"><span>Delivery / Service Charge</span><span class="text-green-600 font-bold">FREE</span></div>
+          <div class="flex justify-between font-extrabold text-sm text-gray-900 pt-1.5 border-t border-gray-200">
+            <span>Total Payable</span><span id="billTotal">₹0</span>
+          </div>
+        </div>
+
+        <!-- CUSTOMER DETAILS FORM (NO LOGIN NEEDED) -->
+        <div class="space-y-2.5 pt-1">
+          <h3 class="text-xs font-extrabold text-gray-800 uppercase tracking-wide">Delivery / Customer Details</h3>
+          <input type="text" id="custName" placeholder="Aapka Poora Naam *" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs">
+          <input type="tel" id="custPhone" maxlength="10" placeholder="Mobile / WhatsApp Number (10 digit) *" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <select id="custBlock" class="border border-gray-200 rounded-xl px-2.5 py-2 text-xs bg-white">
+              <option value="Chahaniya">Block: Chahaniya</option>
+              <option value="Sakaldiha">Block: Sakaldiha</option>
+              <option value="Sadar Chandauli">Block: Sadar Chandauli</option>
+              <option value="Mughalsarai / DDU">Block: Mughalsarai</option>
+              <option value="Dhanapur">Block: Dhanapur</option>
+              <option value="Chakia">Block: Chakia</option>
+              <option value="Barahani">Block: Barahani</option>
+              <option value="Niyamtabad">Block: Niyamtabad</option>
+              <option value="Naugarh">Block: Naugarh</option>
+              <option value="Shop Pickup (Pakkhopur)">Shop Pickup (Pakkhopur)</option>
+            </select>
+            <input type="text" id="custPincode" value="232109" placeholder="Pincode" class="border border-gray-200 rounded-xl px-3 py-2 text-xs">
+          </div>
+          <textarea id="custAddress" rows="2" placeholder="Gaanv / Mohalla / Landmark ka poora pata *" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs"></textarea>
+        </div>
+
+        <!-- SERVICE / INSTALLATION SLOT -->
+        <div class="bg-amber-50/70 border border-amber-100 p-3 rounded-xl space-y-2">
+          <label class="text-[11px] font-bold text-amber-900 flex items-center gap-1">
+            <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i> Preferred Date & Time Slot (Optional)
+          </label>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="date" id="slotDate" class="bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-xs">
+            <select id="slotTime" class="bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-xs">
+              <option value="Anytime (10 AM - 7 PM)">Anytime (10 AM - 7 PM)</option>
+              <option value="Morning (10 AM - 1 PM)">Morning (10 AM - 1 PM)</option>
+              <option value="Afternoon (1 PM - 4 PM)">Afternoon (1 PM - 4 PM)</option>
+              <option value="Evening (4 PM - 7 PM)">Evening (4 PM - 7 PM)</option>
+              <option value="Urgent Today">Urgent Today</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- PAYMENT METHOD & DYNAMIC UPI QR -->
+        <div class="border border-gray-200 rounded-xl p-3 space-y-2.5">
+          <h3 class="text-xs font-extrabold text-gray-800">Payment Mode Chunein</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 border border-gray-200 p-2 rounded-xl cursor-pointer has-[:checked]:border-[#9F2089] has-[:checked]:bg-purple-50">
+              <input type="radio" id="upiRadioInput" name="payMode" value="Online UPI (8573851585@ibl)" checked onchange="toggleUpiBox()">
+              <span class="text-xs font-bold">UPI / QR Pay</span>
+            </label>
+            <label class="flex items-center gap-2 border border-gray-200 p-2 rounded-xl cursor-pointer has-[:checked]:border-[#9F2089] has-[:checked]:bg-purple-50">
+              <input type="radio" name="payMode" value="Cash on Delivery / Shop" onchange="toggleUpiBox()">
+              <span class="text-xs font-bold">Cash / COD</span>
+            </label>
+          </div>
+
+          <div id="upiQrBox" class="bg-gray-50 p-3 rounded-xl text-center border border-dashed border-gray-300">
+            <p class="text-[11px] font-bold text-gray-700 mb-1.5">Scan QR or Pay to UPI: <span id="displayUpiId" class="meesho-text">8573851585@ibl</span></p>
+            <img id="dynamicQrImg" src="" alt="UPI QR" class="w-36 h-36 mx-auto rounded-lg border bg-white p-1">
+            <a id="upiDeepLink" href="#" class="mt-2 inline-flex items-center gap-1 bg-indigo-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Pay via UPI App
+            </a>
+            <p class="text-[10px] text-gray-500 mt-1.5">Payment ke baad niche button dabakar WhatsApp par screenshot bhej dein.</p>
+          </div>
+        </div>
+
+        <!-- PROCEED TO WHATSAPP ORDER BUTTON -->
+        <button id="placeOrderBtn" onclick="placeOrderAndWhatsApp()" class="w-full bg-green-600 hover:bg-green-700 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-lg flex items-center justify-center gap-2">
+          <i data-lucide="send" class="w-4 h-4"></i> Proceed to Buy on WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRACK ORDER MODAL (WITHOUT LOGIN) -->
+  <div id="trackModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-end justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-3xl max-h-[85vh] overflow-y-auto slide-up p-4">
+      <div class="flex justify-between items-center pb-3 border-b border-gray-100">
+        <h2 class="font-extrabold text-base text-gray-900 flex items-center gap-2">
+          <i data-lucide="truck" class="w-5 meesho-text"></i> Track Your Order
+        </h2>
+        <button onclick="closeTrackModal()" class="p-1.5 bg-gray-100 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="mt-3">
+        <p class="text-xs text-gray-500 mb-2">Apna 10-digit Mobile Number ya Order ID (jaise ADM-101) daalein:</p>
+        <div class="flex gap-2">
+          <input type="text" id="trackInput" placeholder="Mobile Number or Order ID" class="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold">
+          <button onclick="searchOrders()" class="meesho-pink text-white font-bold px-4 py-2 rounded-xl text-xs">Search</button>
+        </div>
+        <div id="trackResults" class="mt-4 space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const DB_URL = "https://arsh-digital-mart-default-rtdb.asia-southeast1.firebasedatabase.app";
+  
+  // Dynamic Profile State (Loaded from Firebase)
+  let storeProfile = {
+    storeName: "Arsh Digital Mart",
+    ownerName: "Imaran Ahamad",
+    mobile: "8573851585",
+    upiId: "8573851585@ibl",
+    shortAddress: "Pakkhopur, Chandauli (232109)",
+    fullAddress: "Pakkhopur Post Kanwar Chahaniya Road Chandauli UP-232109",
+    photoUrl: ""
+  };
+
+  let bannerSlides = [];
+  let currentSlideIdx = 0;
+  let slideTimer = null;
+
+  let allProducts = [];
+  let allCoupons = {};
+  let cart = JSON.parse(localStorage.getItem('adm_cart') || '[]');
+  let selectedCategory = 'All';
+  let currentProduct = null;
+  let currentQty = 1;
+  let appliedCoupon = null;
+
+  const DEFAULT_BANNERS = [
+    {
+      image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=800&q=80",
+      title: "CSC & Jan Seva Kendra Services",
+      subtitle: "Aay, Jati, Niwas, Ration Card & Online Forms"
+    },
+    {
+      image: "https://images.unsplash.com/photo-1607190074257-dd4b7af0309f?auto=format&fit=crop&w=800&q=80",
+      title: "Designer Shadi Card & Printing",
+      subtitle: "Wholesale Rates • Fast Printing in Chandauli"
+    },
+    {
+      image: "https://images.unsplash.com/photo-1557324232-b8917d3c3dcb?auto=format&fit=crop&w=800&q=80",
+      title: "Smart CCTV Camera & Installation",
+      subtitle: "CP Plus HD Cameras for Home & Shop Security"
+    }
+  ];
+
+  const DEFAULT_PRODUCTS = {
+    "p1": {
+      id: "p1",
+      name: "Aay / Jati / Niwas Praman Patra (Online Apply)",
+      category: "CSC Services",
+      price: 80,
+      mrp: 150,
+      moq: 1,
+      inStock: true,
+      image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=500&q=80",
+      description: "UP e-District portal se Aay (Income), Jati (Caste) ya Niwas (Domicile) praman patra online aavedan. 7-10 din mein digital signed certificate.",
+      docs: "1. Aadhar Card (Aage-Peeche)
+2. Passport Size Photo
+3. Swam-Pramanit Ghoshna Patra
+4. Ration Card / Bijli Bill (agar ho)"
+    },
+    "p2": {
+      id: "p2",
+      name: "Premium Designer Shadi Card (100 Pieces Pack)",
+      category: "Printing & Cards",
+      price: 850,
+      mrp: 1200,
+      moq: 1,
+      inStock: true,
+      image: "https://images.unsplash.com/photo-1607190074257-dd4b7af0309f?auto=format&fit=crop&w=500&q=80",
+      description: "Golden foil aur glossy finish ke saath 100 Shadi Cards ki chhapai sahit. Matter WhatsApp par bhejein, pehle design proof dikhaya jayega.",
+      docs: "1. Ladka aur Ladki ka naam, Mata-Pita ka naam
+2. Vivah ki tarikh aur karyakram
+3. Pata aur Mobile Number"
+    },
+    "p3": {
+      id: "p3",
+      name: "Magic Photo Mug (Sublimation Gift Printing)",
+      category: "Printing & Cards",
+      price: 249,
+      mrp: 399,
+      moq: 1,
+      inStock: true,
+      image: "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=500&q=80",
+      description: "Garam chai ya coffee dalte hi aapki photo dikhane wala black magic mug. Birthday aur Anniversary gift ke liye best.",
+      docs: "1. High quality photo WhatsApp par bhejein
+2. Mug par likhne wala message/naam"
+    },
+    "p4": {
+      id: "p4",
+      name: "CP Plus 360° Wi-Fi Smart CCTV Camera + Setup",
+      category: "CCTV & Security",
+      price: 1899,
+      mrp: 2699,
+      moq: 1,
+      inStock: true,
+      image: "https://images.unsplash.com/photo-1557324232-b8917d3c3dcb?auto=format&fit=crop&w=500&q=80",
+      description: "Full HD 1080p night vision, two-way audio aur mobile par live dekhne ki suvidha. Chandauli district mein installation support available.",
+      docs: "Ghar ya dukan par Wi-Fi router aur power socket hona zaroori hai."
+    },
+    "p5": {
+      id: "p5",
+      name: "Fast Charging Type-C Data Cable & 25W Adapter",
+      category: "Mobile Accessories",
+      price: 349,
+      mrp: 599,
+      moq: 1,
+      inStock: true,
+      image: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=500&q=80",
+      description: "Super fast charging support, 6 months warranty, heavy braided cable sabhi Android smartphones ke liye.",
+      docs: ""
+    }
+  };
+
+  async function initApp() {
+    lucide.createIcons();
+    updateCartBadges();
+    await loadLiveData();
+    setInterval(loadLiveData, 25000);
+  }
+
+  async function loadLiveData() {
+    try {
+      const [prodRes, coupRes, profRes, banRes] = await Promise.all([
+        fetch(`${DB_URL}/products.json`),
+        fetch(`${DB_URL}/coupons.json`),
+        fetch(`${DB_URL}/profile.json`),
+        fetch(`${DB_URL}/banners.json`)
+      ]);
+      const prodData = await prodRes.json();
+      const coupData = await coupRes.json();
+      const profData = await profRes.json();
+      const banData = await banRes.json();
+
+      // Apply Profile Data if available
+      if (profData) {
+        storeProfile = { ...storeProfile, ...profData };
+      }
+      applyProfileToUI();
+
+      // Apply Banners Data
+      if (banData && Object.keys(banData).length > 0) {
+        bannerSlides = Object.values(banData);
+      } else {
+        bannerSlides = DEFAULT_BANNERS;
+      }
+      renderBannerSlider();
+
+      // Apply Products
+      if (prodData && Object.keys(prodData).length > 0) {
+        allProducts = Object.keys(prodData).map(k => ({ id: k, ...prodData[k] }));
+      } else {
+        await fetch(`${DB_URL}/products.json`, {
+          method: 'PUT',
+          body: JSON.stringify(DEFAULT_PRODUCTS)
+        });
+        allProducts = Object.values(DEFAULT_PRODUCTS);
+      }
+
+      // Apply Coupons
+      if (coupData) {
+        allCoupons = coupData;
+        const activeCodes = Object.keys(coupData).filter(c => coupData[c].active);
+        if (activeCodes.length > 0) {
+          document.getElementById('activePromoBanner').classList.remove('hidden');
+          document.getElementById('bannerPromoCode').innerText = activeCodes[0];
+        }
+      }
+
+      document.getElementById('loadingSkeleton').classList.add('hidden');
+      renderProducts();
+    } catch (e) {
+      console.error("Firebase fetch error:", e);
+      applyProfileToUI();
+      bannerSlides = DEFAULT_BANNERS;
+      renderBannerSlider();
+      allProducts = Object.values(DEFAULT_PRODUCTS);
+      document.getElementById('loadingSkeleton').classList.add('hidden');
+      renderProducts();
+    }
+  }
+
+  function applyProfileToUI() {
+    document.getElementById('headerStoreName').innerText = storeProfile.storeName || "Arsh Digital Mart";
+    document.title = `${storeProfile.storeName} - Online Shopping & CSC Services`;
+    const addrSpan = document.querySelector('#headerStoreAddr span');
+    if (addrSpan) addrSpan.innerText = storeProfile.shortAddress || "Pakkhopur, Chandauli (232109)";
+
+    const logoBox = document.getElementById('headerLogoBox');
+    if (storeProfile.photoUrl && storeProfile.photoUrl.trim() !== "") {
+      logoBox.innerHTML = `<img src="${storeProfile.photoUrl}" alt="Logo" class="w-full h-full object-cover">`;
+    } else {
+      logoBox.innerHTML = (storeProfile.storeName || "A").charAt(0).toUpperCase();
+    }
+
+    const cleanMob = (storeProfile.mobile || "8573851585").replace(/\D/g, '').slice(-10);
+    document.getElementById('bottomWaHelp').href = `https://wa.me/91${cleanMob}?text=${encodeURIComponent(`Namaste ${storeProfile.storeName}, mujhe ek jaankari chahiye.`)}`;
+    document.getElementById('displayUpiId').innerText = storeProfile.upiId;
+    document.getElementById('upiRadioInput').value = `Online UPI (${storeProfile.upiId})`;
+  }
+
+  function renderBannerSlider() {
+    const container = document.getElementById('bannerSlidesContainer');
+    const dots = document.getElementById('bannerDots');
+    if (!bannerSlides || bannerSlides.length === 0) return;
+    if (currentSlideIdx >= bannerSlides.length) currentSlideIdx = 0;
+
+    container.innerHTML = bannerSlides.map((b, i) => `
+      <div class="banner-slide absolute inset-0 w-full h-full ${i === currentSlideIdx ? 'opacity-100 z-[1]' : 'opacity-0 z-0 pointer-events-none'}">
+        <img src="${b.image}" alt="${b.title || 'Banner'}" class="w-full h-full object-cover">
+        ${(b.title || b.subtitle) ? `
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex flex-col justify-end p-3.5 pb-6 text-white">
+            ${b.title ? `<h2 class="font-extrabold text-sm leading-tight drop-shadow">${b.title}</h2>` : ''}
+            ${b.subtitle ? `<p class="text-[11px] text-gray-200 mt-0.5 line-clamp-1">${b.subtitle}</p>` : ''}
+          </div>
+        ` : ''}
+      </div>
+    `).join('');
+
+    dots.innerHTML = bannerSlides.map((_, i) => `
+      <button onclick="goToBanner(${i})" class="h-1.5 rounded-full transition-all ${i === currentSlideIdx ? 'w-5 bg-white' : 'w-1.5 bg-white/50'}"></button>
+    `).join('');
+
+    lucide.createIcons();
+    startBannerAutoPlay();
+  }
+
+  function startBannerAutoPlay() {
+    if (slideTimer) clearInterval(slideTimer);
+    if (bannerSlides.length > 1) {
+      slideTimer = setInterval(() => {
+        nextBanner();
+      }, 3500);
+    }
+  }
+
+  function nextBanner() {
+    if (bannerSlides.length <= 1) return;
+    currentSlideIdx = (currentSlideIdx + 1) % bannerSlides.length;
+    renderBannerSlider();
+  }
+
+  function prevBanner() {
+    if (bannerSlides.length <= 1) return;
+    currentSlideIdx = (currentSlideIdx - 1 + bannerSlides.length) % bannerSlides.length;
+    renderBannerSlider();
+  }
+
+  function goToBanner(idx) {
+    currentSlideIdx = idx;
+    renderBannerSlider();
+  }
+
+  function selectCategory(cat) {
+    selectedCategory = cat;
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      if (btn.dataset.cat === cat) {
+        btn.classList.add('meesho-pink', 'text-white', 'font-bold', 'shadow-sm');
+        btn.classList.remove('bg-gray-100', 'text-gray-700', 'font-semibold');
+      } else {
+        btn.classList.remove('meesho-pink', 'text-white', 'font-bold', 'shadow-sm');
+        btn.classList.add('bg-gray-100', 'text-gray-700', 'font-semibold');
+      }
+    });
+    filterProducts();
+  }
+
+  function resetHome() {
+    document.getElementById('searchInput').value = '';
+    selectCategory('All');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function filterProducts() {
+    renderProducts();
+  }
+
+  function renderProducts() {
+    const query = document.getElementById('searchInput').value.toLowerCase().trim();
+    const grid = document.getElementById('productGrid');
+    const empty = document.getElementById('emptyState');
+
+    const filtered = allProducts.filter(p => {
+      const matchCat = selectedCategory === 'All' || p.category === selectedCategory;
+      const matchSearch = !query || p.name.toLowerCase().includes(query) || (p.description && p.description.toLowerCase().includes(query)) || p.category.toLowerCase().includes(query);
+      return matchCat && matchSearch;
+    });
+
+    document.getElementById('itemCount').innerText = `${filtered.length} items`;
+
+    if (filtered.length === 0) {
+      grid.classList.add('hidden');
+      empty.classList.remove('hidden');
+      return;
+    }
+
+    empty.classList.add('hidden');
+    grid.classList.remove('hidden');
+
+    grid.innerHTML = filtered.map(p => {
+      const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+      const outOfStock = p.inStock === false;
+      return `
+        <div onclick="openProductModal('${p.id}')" class="product-card bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm flex flex-col cursor-pointer relative">
+          <div class="relative h-36 bg-gray-50">
+            <img src="${p.image || 'https://via.placeholder.com/300?text=Arsh+Mart'}" alt="${p.name}" class="w-full h-full object-cover ${outOfStock ? 'opacity-50 grayscale' : ''}">
+            ${outOfStock ? `<span class="absolute top-2 left-2 bg-red-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded">Out of Stock</span>` : 
+              `<span class="absolute bottom-2 left-2 bg-white/90 backdrop-blur text-gray-800 text-[9px] font-bold px-2 py-0.5 rounded-md shadow-sm">${p.category}</span>`}
+          </div>
+          <div class="p-2.5 flex-1 flex flex-col justify-between">
+            <div>
+              <h4 class="text-xs font-bold text-gray-800 line-clamp-2 leading-snug">${p.name}</h4>
+              ${p.moq > 1 ? `<span class="text-[10px] text-amber-700 font-semibold block mt-0.5">Min Order: ${p.moq} pcs</span>` : ''}
+            </div>
+            <div class="mt-2">
+              <div class="flex items-baseline gap-1.5 flex-wrap">
+                <span class="text-sm font-extrabold text-gray-900">₹${p.price}</span>
+                ${p.mrp > p.price ? `<span class="text-[10px] text-gray-400 line-through">₹${p.mrp}</span>` : ''}
+                ${disc > 0 ? `<span class="text-[10px] font-bold text-green-600">${disc}% off</span>` : ''}
+              </div>
+              <div class="mt-1.5 flex items-center justify-between">
+                <span class="text-[10px] bg-green-50 text-green-700 font-bold px-1.5 py-0.5 rounded">Free Delivery</span>
+                <span class="text-[11px] font-extrabold meesho-text">+ Add</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    lucide.createIcons();
+  }
+
+  function openProductModal(id) {
+    const p = allProducts.find(item => item.id === id);
+    if (!p) return;
+    currentProduct = p;
+    currentQty = p.moq && p.moq > 1 ? Number(p.moq) : 1;
+
+    document.getElementById('modalCat').innerText = p.category;
+    document.getElementById('modalImg').src = p.image || 'https://via.placeholder.com/400?text=Arsh+Digital+Mart';
+    document.getElementById('modalTitle').innerText = p.name;
+    document.getElementById('modalPrice').innerText = `₹${p.price}`;
+    document.getElementById('modalMrp').innerText = p.mrp > p.price ? `₹${p.mrp}` : '';
+    const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+    document.getElementById('modalDiscount').innerText = disc > 0 ? `${disc}% OFF` : 'Best Price';
+    document.getElementById('modalDesc').innerText = p.description || '';
+    document.getElementById('modalQty').innerText = currentQty;
+    document.getElementById('modalCustomNote').value = '';
+
+    const moqBadge = document.getElementById('modalMoqBadge');
+    if (p.moq && p.moq > 1) {
+      moqBadge.innerText = `Minimum Order Quantity: ${p.moq} pieces`;
+      moqBadge.classList.remove('hidden');
+    } else {
+      moqBadge.classList.add('hidden');
+    }
+
+    const docsBox = document.getElementById('modalDocsBox');
+    if (p.docs && p.docs.trim() !== '') {
+      document.getElementById('modalDocsText').innerText = p.docs;
+      docsBox.classList.remove('hidden');
+    } else {
+      docsBox.classList.add('hidden');
+    }
+
+    const addBtn = document.getElementById('modalAddBtn');
+    if (p.inStock === false) {
+      addBtn.disabled = true;
+      addBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      addBtn.innerHTML = 'Currently Out of Stock';
+    } else {
+      addBtn.disabled = false;
+      addBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      addBtn.innerHTML = '<i data-lucide="shopping-cart" class="w-4 h-4"></i> Add to Cart';
+    }
+
+    document.getElementById('productModal').classList.remove('hidden');
+    lucide.createIcons();
+  }
+
+  function closeProductModal() {
+    document.getElementById('productModal').classList.add('hidden');
+  }
+
+  function changeModalQty(delta) {
+    if (!currentProduct) return;
+    const minQty = currentProduct.moq && currentProduct.moq > 1 ? Number(currentProduct.moq) : 1;
+    const next = currentQty + delta;
+    if (next >= minQty) {
+      currentQty = next;
+      document.getElementById('modalQty').innerText = currentQty;
+    }
+  }
+
+  function addCurrentProductToCart() {
+    if (!currentProduct) return;
+    const note = document.getElementById('modalCustomNote').value.trim();
+    const existingIndex = cart.findIndex(item => item.id === currentProduct.id && item.note === note);
+    if (existingIndex > -1) {
+      cart[existingIndex].qty += currentQty;
+    } else {
+      cart.push({
+        id: currentProduct.id,
+        name: currentProduct.name,
+        price: Number(currentProduct.price),
+        moq: Number(currentProduct.moq || 1),
+        qty: currentQty,
+        note: note,
+        image: currentProduct.image
+      });
+    }
+    saveCart();
+    closeProductModal();
+    openCart();
+  }
+
+  function saveCart() {
+    localStorage.setItem('adm_cart', JSON.stringify(cart));
+    updateCartBadges();
+  }
+
+  function updateCartBadges() {
+    const count = cart.reduce((sum, i) => sum + i.qty, 0);
+    const b1 = document.getElementById('cartBadge');
+    const b2 = document.getElementById('navCartBadge');
+    if (count > 0) {
+      b1.innerText = count;
+      b2.innerText = count;
+      b1.classList.remove('hidden');
+      b2.classList.remove('hidden');
+    } else {
+      b1.classList.add('hidden');
+      b2.classList.add('hidden');
+    }
+  }
+
+  function openCart() {
+    renderCart();
+    document.getElementById('cartModal').classList.remove('hidden');
+    lucide.createIcons();
+  }
+
+  function closeCart() {
+    document.getElementById('cartModal').classList.add('hidden');
+  }
+
+  function updateCartItemQty(idx, delta) {
+    const item = cart[idx];
+    const minQ = item.moq || 1;
+    if (item.qty + delta < minQ) {
+      cart.splice(idx, 1);
+    } else {
+      item.qty += delta;
+    }
+    saveCart();
+    renderCart();
+  }
+
+  function renderCart() {
+    const container = document.getElementById('cartItemsContainer');
+    const checkoutSec = document.getElementById('checkoutSection');
+
+    if (cart.length === 0) {
+      container.innerHTML = `
+        <div class="text-center py-8">
+          <i data-lucide="shopping-bag" class="w-12 h-12 text-gray-300 mx-auto mb-2"></i>
+          <p class="text-sm font-bold text-gray-500">Aapka Cart Khali Hai</p>
+          <button onclick="closeCart()" class="mt-3 meesho-pink text-white text-xs font-bold px-4 py-2 rounded-xl">Shopping Karein</button>
+        </div>
+      `;
+      checkoutSec.classList.add('hidden');
+      lucide.createIcons();
+      return;
+    }
+
+    checkoutSec.classList.remove('hidden');
+    container.innerHTML = cart.map((item, idx) => `
+      <div class="flex items-center gap-2.5 bg-gray-50 p-2.5 rounded-xl border border-gray-100">
+        <img src="${item.image || 'https://via.placeholder.com/80'}" class="w-14 h-14 rounded-lg object-cover bg-white">
+        <div class="flex-1 min-w-0">
+          <h4 class="text-xs font-bold text-gray-800 truncate">${item.name}</h4>
+          ${item.note ? `<p class="text-[10px] text-purple-700 truncate">Note: ${item.note}</p>` : ''}
+          <p class="text-xs font-extrabold text-gray-900 mt-0.5">₹${item.price} × ${item.qty} = ₹${item.price * item.qty}</p>
+        </div>
+        <div class="flex items-center bg-white border border-gray-200 rounded-lg">
+          <button onclick="updateCartItemQty(${idx}, -1)" class="px-2 py-1 text-xs font-bold text-gray-600">-</button>
+          <span class="px-2 text-xs font-extrabold">${item.qty}</span>
+          <button onclick="updateCartItemQty(${idx}, 1)" class="px-2 py-1 text-xs font-bold text-gray-600">+</button>
+        </div>
+      </div>
+    `).join('');
+
+    recalculateTotals();
+  }
+
+  function applyCoupon() {
+    const code = document.getElementById('couponInput').value.trim().toUpperCase();
+    const msg = document.getElementById('couponMsg');
+    if (!code) return;
+
+    if (allCoupons[code] && allCoupons[code].active) {
+      appliedCoupon = { code, ...allCoupons[code] };
+      msg.innerText = `Coupon "${code}" applied!`;
+      msg.className = "text-[11px] mt-1 font-bold text-green-600 block";
+    } else {
+      appliedCoupon = null;
+      msg.innerText = "Invalid ya expired coupon code";
+      msg.className = "text-[11px] mt-1 font-bold text-red-500 block";
+    }
+    recalculateTotals();
+  }
+
+  function recalculateTotals() {
+    const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    let discount = 0;
+    if (appliedCoupon) {
+      if (appliedCoupon.type === 'percent') {
+        discount = Math.round((subtotal * Number(appliedCoupon.value)) / 100);
+      } else {
+        discount = Number(appliedCoupon.value);
+      }
+      if (discount > subtotal) discount = subtotal;
+    }
+    const total = subtotal - discount;
+
+    document.getElementById('billSubtotal').innerText = `₹${subtotal}`;
+    if (discount > 0) {
+      document.getElementById('discountRow').classList.remove('hidden');
+      document.getElementById('billDiscount').innerText = `-₹${discount}`;
+    } else {
+      document.getElementById('discountRow').classList.add('hidden');
+    }
+    document.getElementById('billTotal').innerText = `₹${total}`;
+
+    // Dynamic UPI QR using live storeProfile.upiId
+    const upiUri = `upi://pay?pa=${encodeURIComponent(storeProfile.upiId)}&pn=${encodeURIComponent(storeProfile.storeName)}&am=${total}&cu=INR`;
+    document.getElementById('dynamicQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUri)}`;
+    document.getElementById('upiDeepLink').href = upiUri;
+    return { subtotal, discount, total };
+  }
+
+  function toggleUpiBox() {
+    const mode = document.querySelector('input[name="payMode"]:checked').value;
+    const box = document.getElementById('upiQrBox');
+    if (mode.includes('UPI')) {
+      box.classList.remove('hidden');
+    } else {
+      box.classList.add('hidden');
+    }
+  }
+
+  async function placeOrderAndWhatsApp() {
+    const name = document.getElementById('custName').value.trim();
+    const phone = document.getElementById('custPhone').value.trim();
+    const block = document.getElementById('custBlock').value;
+    const pincode = document.getElementById('custPincode').value.trim();
+    const address = document.getElementById('custAddress').value.trim();
+    const slotDate = document.getElementById('slotDate').value;
+    const slotTime = document.getElementById('slotTime').value;
+    const payMode = document.querySelector('input[name="payMode"]:checked').value;
+
+    if (!name || phone.length < 10 || !address) {
+      alert("Kripya apna Naam, 10-digit Mobile Number aur Poora Pata zaroor bharein.");
+      return;
+    }
+
+    const btn = document.getElementById('placeOrderBtn');
+    btn.disabled = true;
+    btn.innerText = "Saving Order...";
+
+    const { subtotal, discount, total } = recalculateTotals();
+    const orderId = "ADM-" + Math.floor(1000 + Math.random() * 9000);
+    const orderObj = {
+      orderId,
+      customerName: name,
+      customerPhone: phone,
+      block,
+      pincode,
+      address,
+      slot: slotDate ? `${slotDate} (${slotTime})` : slotTime,
+      payMode,
+      items: cart,
+      subtotal,
+      discount,
+      couponCode: appliedCoupon ? appliedCoupon.code : "",
+      total,
+      status: "Order Placed",
+      createdAt: new Date().toISOString()
+    };
+
+    try {
+      await fetch(`${DB_URL}/orders/${orderId}.json`, {
+        method: 'PUT',
+        body: JSON.stringify(orderObj)
+      });
+    } catch (e) {
+      console.error("Order save error:", e);
+    }
+
+    let itemLines = cart.map((i, index) => 
+      `${index + 1}. *${i.name}* (${i.qty} x ₹${i.price}) = ₹${i.price * i.qty}${i.note ? `
+   _Note: ${i.note}_` : ''}`
+    ).join('
+');
+
+    let waMsg = `🛍️ *NEW ORDER - ${storeProfile.storeName.toUpperCase()}*
+` +
+                `🆔 *Order ID:* ${orderId}
+` +
+                `━━━━━━━━━━━━━━━━━━━━
+` +
+                `*Items:*
+${itemLines}
+` +
+                `━━━━━━━━━━━━━━━━━━━━
+` +
+                `💰 *Subtotal:* ₹${subtotal}
+` +
+                (discount > 0 ? `🎟️ *Discount (${appliedCoupon.code}):* -₹${discount}
+` : '') +
+                `✅ *Total Payable:* *₹${total}*
+` +
+                `💳 *Payment Mode:* ${payMode}
+` +
+                `⏰ *Preferred Slot:* ${orderObj.slot}
+` +
+                `━━━━━━━━━━━━━━━━━━━━
+` +
+                `👤 *Customer:* ${name}
+` +
+                `📞 *Mobile:* ${phone}
+` +
+                `📍 *Address:* ${address}, ${block}, Chandauli - ${pincode}
+
+` +
+                `_Kripya order confirm karein (Documents/Payment screenshot niche bhej raha hoon)._`;
+
+    cart = [];
+    appliedCoupon = null;
+    saveCart();
+    closeCart();
+
+    btn.disabled = false;
+    btn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i> Proceed to Buy on WhatsApp';
+
+    const cleanOwnerMob = (storeProfile.mobile || "8573851585").replace(/\D/g, '').slice(-10);
+    window.open(`https://wa.me/91${cleanOwnerMob}?text=${encodeURIComponent(waMsg)}`, '_blank');
+  }
+
+  function openTrackModal() {
+    document.getElementById('trackModal').classList.remove('hidden');
+    lucide.createIcons();
+  }
+
+  function closeTrackModal() {
+    document.getElementById('trackModal').classList.add('hidden');
+  }
+
+  async function searchOrders() {
+    const q = document.getElementById('trackInput').value.trim().toUpperCase();
+    const resBox = document.getElementById('trackResults');
+    if (!q) return;
+
+    resBox.innerHTML = `<p class="text-xs text-gray-500 text-center py-4">Searching orders...</p>`;
+    try {
+      const r = await fetch(`${DB_URL}/orders.json`);
+      const data = await r.json();
+      if (!data) {
+        resBox.innerHTML = `<p class="text-xs text-red-500 text-center py-4">Koi order nahi mila.</p>`;
+        return;
+      }
+      const matches = Object.values(data).filter(o => 
+        (o.orderId && o.orderId.toUpperCase() === q) || 
+        (o.customerPhone && o.customerPhone.includes(q))
+      ).reverse();
+
+      if (matches.length === 0) {
+        resBox.innerHTML = `<p class="text-xs text-red-500 text-center py-4">Is number ya Order ID se koi order nahi mila.</p>`;
+        return;
+      }
+
+      resBox.innerHTML = matches.map(o => `
+        <div class="border border-gray-200 rounded-xl p-3 bg-gray-50">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-extrabold meesho-text">${o.orderId}</span>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-green-100 text-green-800">${o.status}</span>
+          </div>
+          <p class="text-xs font-bold text-gray-800 mt-1">${o.customerName} • ₹${o.total}</p>
+          <p class="text-[11px] text-gray-600 mt-0.5">${o.items.map(i => i.name + ' (x' + i.qty + ')').join(', ')}</p>
+          <p class="text-[10px] text-gray-400 mt-1">Date: ${new Date(o.createdAt).toLocaleDateString('en-IN')}</p>
+        </div>
+      `).join('');
+    } catch (e) {
+      resBox.innerHTML = `<p class="text-xs text-red-500 text-center py-4">Network error. Dobara koshish karein.</p>`;
+    }
+  }
+
+  window.onload = initApp;
+</script>
+</body>
+</html>
