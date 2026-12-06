@@ -14,131 +14,452 @@
   .meesho-border { border-color: #9F2089; }
   .hide-scrollbar::-webkit-scrollbar { display: none; }
   .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  .product-card { transition: transform 0.15s ease; }
+  .product-card { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+  .product-card:hover { box-shadow: 0 8px 20px rgba(0,0,0,0.06); }
   .product-card:active { transform: scale(0.98); }
   @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
   .slide-up { animation: slideUp 0.25s ease-out forwards; }
   .banner-slide { transition: opacity 0.45s ease-in-out; }
 </style>
 </head>
-<body class="pb-20 max-w-md mx-auto bg-white min-h-screen shadow-xl relative">
+<body class="pb-20 md:pb-8 bg-[#f4f5f7] min-h-screen relative">
 
-  <!-- TOP HEADER -->
-  <header class="sticky top-0 z-40 bg-white border-b border-gray-100 px-3 pt-2.5 pb-2 shadow-sm">
-    <div class="flex items-center justify-between mb-2">
-      <div class="flex items-center gap-2">
-        <div id="headerLogoBox" class="w-9 h-9 rounded-xl meesho-pink flex items-center justify-center text-white font-extrabold text-lg shadow-sm overflow-hidden shrink-0">A</div>
-        <div>
-          <h1 id="headerStoreName" class="font-extrabold text-gray-900 text-base leading-tight tracking-tight">Arsh Digital Mart</h1>
-          <p id="headerStoreAddr" class="text-[11px] text-gray-500 flex items-center gap-1">
-            <i data-lucide="map-pin" class="w-3 h-3 meesho-text shrink-0"></i> <span>Pakkhopur, Chandauli (232109)</span>
-          </p>
+  <!-- MAIN RESPONSIVE SHELL (MOBILE + DESKTOP/PC FLEXIBLE) -->
+  <div class="w-full max-w-6xl mx-auto bg-white min-h-screen shadow-sm flex flex-col">
+
+    <!-- ==================== TAB 1: HOME VIEW ==================== -->
+    <div id="viewHome" class="flex-1 flex flex-col">
+      <!-- TOP HEADER (MATCHING IMAGE 1: AVATAR + STORE/GREETING + CART + SEARCH) -->
+      <header class="sticky top-0 z-40 bg-white border-b border-gray-100 px-3.5 md:px-6 pt-3 pb-2.5 shadow-xs">
+        <div class="flex items-center justify-between gap-3 mb-2.5">
+          <!-- Left: Avatar + Greeting / Store Name -->
+          <div onclick="switchMainTab('account')" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+            <div id="headerLogoBox" class="w-10 h-10 rounded-full meesho-pink flex items-center justify-center text-white font-extrabold text-base shadow-sm overflow-hidden shrink-0 border-2 border-purple-100">A</div>
+            <div class="min-w-0 flex-1">
+              <p id="headerGreetingSub" class="text-[11px] text-gray-500 font-medium leading-none truncate">Hello, Welcome to</p>
+              <h1 id="headerStoreName" class="font-extrabold text-gray-900 text-sm md:text-base leading-tight truncate mt-0.5">Arsh Digital Mart</h1>
+              <p id="headerStoreTagline" class="text-[10px] text-[#9F2089] font-semibold truncate">आपका अपना डिजिटल बाज़ार और जन सेवा केंद्र</p>
+            </div>
+          </div>
+
+          <!-- Desktop Top Navigation (Visible on PC/Tablet) -->
+          <div class="hidden md:flex items-center gap-2">
+            <button type="button" onclick="switchMainTab('home')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-50 meesho-text">Home</button>
+            <button type="button" onclick="switchMainTab('categories')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-100">Categories</button>
+            <button type="button" onclick="switchMainTab('orders')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-100">My Orders</button>
+            <button type="button" onclick="switchMainTab('account')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-100">Account</button>
+          </div>
+
+          <!-- Right: Cart Icon Button -->
+          <button type="button" onclick="openCart()" class="relative p-2 bg-gray-50 hover:bg-purple-50 rounded-full border border-gray-200 shrink-0">
+            <i data-lucide="shopping-cart" class="w-5 h-5 text-gray-800"></i>
+            <span id="topCartBadge" class="hidden absolute -top-1 -right-1 meesho-pink text-white text-[10px] font-extrabold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center">0</span>
+          </button>
+        </div>
+
+        <!-- PILL SEARCH BAR (MATCHING IMAGE 1) -->
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-2.5"></i>
+          <input type="text" id="searchInput" oninput="filterProducts()" placeholder="Search by Keyword, CSC Service, Shadi Card, CCTV..." 
+                 class="w-full bg-white border border-gray-300 text-xs md:text-sm pl-10 pr-4 py-2 rounded-full focus:outline-none focus:ring-2 focus:ring-[#9F2089] focus:border-[#9F2089] transition shadow-2xs">
+        </div>
+      </header>
+
+      <!-- TRUST BADGES STRIP (MATCHING IMAGE 1) -->
+      <div class="px-3.5 md:px-6 pt-2.5">
+        <div class="border border-pink-200 bg-pink-50/30 rounded-2xl py-2 px-2 grid grid-cols-3 divide-x divide-pink-200 text-center">
+          <div class="flex items-center justify-center gap-1.5 px-1">
+            <span class="text-sm">⚡</span>
+            <div class="text-left">
+              <p class="text-[10px] md:text-xs font-extrabold text-gray-800 leading-tight">Fast Service</p>
+              <p class="text-[9px] text-gray-500 leading-tight">Quick Delivery</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-center gap-1.5 px-1">
+            <span class="text-sm">💵</span>
+            <div class="text-left">
+              <p class="text-[10px] md:text-xs font-extrabold text-gray-800 leading-tight">Cash on Delivery</p>
+              <p class="text-[9px] text-gray-500 leading-tight">50% Adv. COD</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-center gap-1.5 px-1">
+            <span class="text-sm">🏷️</span>
+            <div class="text-left">
+              <p class="text-[10px] md:text-xs font-extrabold text-gray-800 leading-tight">Lowest Price</p>
+              <p class="text-[9px] text-gray-500 leading-tight">Wholesale Rate</p>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button onclick="openTrackModal()" class="flex items-center gap-1 bg-purple-50 meesho-text px-2.5 py-1.5 rounded-lg text-xs font-bold border border-purple-100">
-          <i data-lucide="truck" class="w-3.5 h-3.5"></i> Track
+
+      <!-- CIRCULAR CATEGORY ICONS BAR (MATCHING IMAGE 1) -->
+      <div class="px-3.5 md:px-6 pt-3 pb-1">
+        <div class="flex gap-3 md:gap-5 overflow-x-auto hide-scrollbar py-1" id="homeCircularCats">
+          <button type="button" onclick="selectHomeCategory('All')" class="home-cat-circle shrink-0 flex flex-col items-center w-16 md:w-20 group" data-cat="All">
+            <div class="w-14 h-14 md:w-16 md:h-16 rounded-full bg-purple-100 border-2 border-[#9F2089] flex items-center justify-center shadow-xs overflow-hidden">
+              <i data-lucide="layout-grid" class="w-6 h-6 meesho-text"></i>
+            </div>
+            <span class="text-[11px] font-extrabold meesho-text mt-1.5 text-center leading-tight">All Items</span>
+          </button>
+
+          <button type="button" onclick="selectHomeCategory('CSC Services')" class="home-cat-circle shrink-0 flex flex-col items-center w-16 md:w-20 group" data-cat="CSC Services">
+            <div class="w-14 h-14 md:w-16 md:h-16 rounded-full bg-blue-50 border border-gray-200 flex items-center justify-center shadow-xs overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=150&q=80" class="w-full h-full object-cover">
+            </div>
+            <span class="text-[11px] font-semibold text-gray-700 mt-1.5 text-center leading-tight">CSC Services</span>
+          </button>
+
+          <button type="button" onclick="selectHomeCategory('Printing & Cards')" class="home-cat-circle shrink-0 flex flex-col items-center w-16 md:w-20 group" data-cat="Printing & Cards">
+            <div class="w-14 h-14 md:w-16 md:h-16 rounded-full bg-amber-50 border border-gray-200 flex items-center justify-center shadow-xs overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1607190074257-dd4b7af0309f?auto=format&fit=crop&w=150&q=80" class="w-full h-full object-cover">
+            </div>
+            <span class="text-[11px] font-semibold text-gray-700 mt-1.5 text-center leading-tight">Printing & Cards</span>
+          </button>
+
+          <button type="button" onclick="selectHomeCategory('Mobile Accessories')" class="home-cat-circle shrink-0 flex flex-col items-center w-16 md:w-20 group" data-cat="Mobile Accessories">
+            <div class="w-14 h-14 md:w-16 md:h-16 rounded-full bg-pink-50 border border-gray-200 flex items-center justify-center shadow-xs overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=150&q=80" class="w-full h-full object-cover">
+            </div>
+            <span class="text-[11px] font-semibold text-gray-700 mt-1.5 text-center leading-tight">Accessories</span>
+          </button>
+
+          <button type="button" onclick="selectHomeCategory('CCTV & Security')" class="home-cat-circle shrink-0 flex flex-col items-center w-16 md:w-20 group" data-cat="CCTV & Security">
+            <div class="w-14 h-14 md:w-16 md:h-16 rounded-full bg-emerald-50 border border-gray-200 flex items-center justify-center shadow-xs overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1557324232-b8917d3c3dcb?auto=format&fit=crop&w=150&q=80" class="w-full h-full object-cover">
+            </div>
+            <span class="text-[11px] font-semibold text-gray-700 mt-1.5 text-center leading-tight">CCTV Security</span>
+          </button>
+
+          <button type="button" onclick="selectHomeCategory('Other')" class="home-cat-circle shrink-0 flex flex-col items-center w-16 md:w-20 group" data-cat="Other">
+            <div class="w-14 h-14 md:w-16 md:h-16 rounded-full bg-purple-50 border border-gray-200 flex items-center justify-center shadow-xs overflow-hidden">
+              <i data-lucide="package" class="w-6 h-6 text-gray-700"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-gray-700 mt-1.5 text-center leading-tight">Other</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- DYNAMIC IMAGE SLIDER BANNER -->
+      <div class="px-3.5 md:px-6 pt-2">
+        <div id="bannerSliderWrapper" class="relative w-full h-40 sm:h-52 md:h-64 rounded-2xl overflow-hidden shadow-sm bg-gray-100 border border-gray-200">
+          <div id="bannerSlidesContainer" class="w-full h-full relative"></div>
+          <button type="button" onclick="prevBanner()" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/35 hover:bg-black/55 text-white p-1.5 rounded-full backdrop-blur-sm z-10">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <button type="button" onclick="nextBanner()" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/35 hover:bg-black/55 text-white p-1.5 rounded-full backdrop-blur-sm z-10">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+          <div id="bannerDots" class="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5 z-10"></div>
+          <div id="activePromoBanner" class="hidden absolute top-2.5 right-2.5 z-10">
+            <span class="bg-yellow-300 text-gray-900 text-[10px] md:text-xs font-extrabold px-2.5 py-1 rounded-lg shadow inline-flex items-center gap-1">
+              <i data-lucide="tag" class="w-3 h-3"></i> Coupon: <span id="bannerPromoCode"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCT GRID (RESPONSIVE: 2 COLS ON MOBILE, 3 ON TABLET, 4 ON PC) -->
+      <main class="px-3.5 md:px-6 pt-4 pb-6 flex-1">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-extrabold text-gray-900 text-sm md:text-base" id="sectionTitle">Products & Services For You</h3>
+          <span class="text-xs text-gray-500 font-semibold" id="itemCount">Loading...</span>
+        </div>
+
+        <div id="loadingSkeleton" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          <div class="bg-gray-100 h-56 rounded-2xl animate-pulse"></div>
+          <div class="bg-gray-100 h-56 rounded-2xl animate-pulse"></div>
+          <div class="bg-gray-100 h-56 rounded-2xl animate-pulse"></div>
+          <div class="bg-gray-100 h-56 rounded-2xl animate-pulse"></div>
+        </div>
+
+        <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 hidden"></div>
+        
+        <div id="emptyState" class="hidden text-center py-12">
+          <i data-lucide="package-open" class="w-12 h-12 text-gray-300 mx-auto mb-2"></i>
+          <p class="text-sm font-semibold text-gray-500">Koi product nahi mila</p>
+        </div>
+      </main>
+    </div>
+
+    <!-- ==================== TAB 3: CATEGORIES VIEW (MATCHING IMAGE 3 SPLIT SIDEBAR) ==================== -->
+    <div id="viewCategories" class="hidden flex-1 flex flex-col">
+      <!-- Top Bar (Matching Image 3) -->
+      <header class="sticky top-0 z-40 bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+        <h1 class="font-extrabold text-sm md:text-base text-gray-900 uppercase tracking-wide">CATEGORIES</h1>
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="switchMainTab('home'); setTimeout(()=>document.getElementById('searchInput').focus(), 100);" class="p-1.5 text-gray-700 hover:bg-gray-100 rounded-full">
+            <i data-lucide="search" class="w-5 h-5"></i>
+          </button>
+          <button type="button" onclick="openCart()" class="relative p-1.5 text-gray-700 hover:bg-gray-100 rounded-full">
+            <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+            <span id="catCartBadge" class="hidden absolute -top-1 -right-1 meesho-pink text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Left Sidebar + Right Product Grid (Matching Image 3) -->
+      <div class="flex flex-1 min-h-[calc(100vh-115px)]">
+        <!-- Left Category Rail -->
+        <aside class="w-24 sm:w-32 bg-gray-50 border-r border-gray-200 shrink-0 overflow-y-auto divide-y divide-gray-100">
+          <button type="button" onclick="selectSplitCategory('All')" class="split-cat-btn w-full py-3.5 px-1.5 flex flex-col items-center text-center bg-white border-l-4 border-[#9F2089]" data-cat="All">
+            <div class="w-11 h-11 rounded-full bg-purple-100 flex items-center justify-center mb-1">
+              <i data-lucide="star" class="w-5 h-5 meesho-text"></i>
+            </div>
+            <span class="text-[11px] font-extrabold meesho-text leading-tight">Popular / All</span>
+          </button>
+
+          <button type="button" onclick="selectSplitCategory('CSC Services')" class="split-cat-btn w-full py-3.5 px-1.5 flex flex-col items-center text-center text-gray-600" data-cat="CSC Services">
+            <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=120&q=80" class="w-11 h-11 rounded-full object-cover mb-1 border border-gray-200">
+            <span class="text-[11px] font-semibold leading-tight">CSC Services</span>
+          </button>
+
+          <button type="button" onclick="selectSplitCategory('Printing & Cards')" class="split-cat-btn w-full py-3.5 px-1.5 flex flex-col items-center text-center text-gray-600" data-cat="Printing & Cards">
+            <img src="https://images.unsplash.com/photo-1607190074257-dd4b7af0309f?auto=format&fit=crop&w=120&q=80" class="w-11 h-11 rounded-full object-cover mb-1 border border-gray-200">
+            <span class="text-[11px] font-semibold leading-tight">Printing & Cards</span>
+          </button>
+
+          <button type="button" onclick="selectSplitCategory('Mobile Accessories')" class="split-cat-btn w-full py-3.5 px-1.5 flex flex-col items-center text-center text-gray-600" data-cat="Mobile Accessories">
+            <img src="https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=120&q=80" class="w-11 h-11 rounded-full object-cover mb-1 border border-gray-200">
+            <span class="text-[11px] font-semibold leading-tight">Mobile Accessories</span>
+          </button>
+
+          <button type="button" onclick="selectSplitCategory('CCTV & Security')" class="split-cat-btn w-full py-3.5 px-1.5 flex flex-col items-center text-center text-gray-600" data-cat="CCTV & Security">
+            <img src="https://images.unsplash.com/photo-1557324232-b8917d3c3dcb?auto=format&fit=crop&w=120&q=80" class="w-11 h-11 rounded-full object-cover mb-1 border border-gray-200">
+            <span class="text-[11px] font-semibold leading-tight">CCTV & Security</span>
+          </button>
+
+          <button type="button" onclick="selectSplitCategory('Other')" class="split-cat-btn w-full py-3.5 px-1.5 flex flex-col items-center text-center text-gray-600" data-cat="Other">
+            <div class="w-11 h-11 rounded-full bg-gray-200 flex items-center justify-center mb-1">
+              <i data-lucide="package" class="w-5 h-5 text-gray-700"></i>
+            </div>
+            <span class="text-[11px] font-semibold leading-tight">Other Items</span>
+          </button>
+        </aside>
+
+        <!-- Right Category Items Panel -->
+        <div class="flex-1 p-3 md:p-5 bg-white overflow-y-auto">
+          <div class="mb-3">
+            <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">CATEGORY</span>
+            <h2 id="splitCatHeading" class="font-extrabold text-sm md:text-base text-gray-900">Popular & All Items</h2>
+          </div>
+          <div id="splitCategoryGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 4: MY ORDERS VIEW (MATCHING IMAGE 4) ==================== -->
+    <div id="viewOrders" class="hidden flex-1 flex flex-col">
+      <!-- Top Bar (Matching Image 4) -->
+      <header class="sticky top-0 z-40 bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+        <h1 class="font-extrabold text-sm md:text-base text-gray-900 uppercase tracking-wide">MY ORDERS</h1>
+        <button type="button" onclick="loadOrdersView()" class="text-xs font-bold meesho-text flex items-center gap-1">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
         </button>
-        <button onclick="openCart()" class="relative p-2 bg-gray-50 rounded-full hover:bg-gray-100">
-          <i data-lucide="shopping-cart" class="w-5 h-5 text-gray-800"></i>
-          <span id="cartBadge" class="hidden absolute -top-1 -right-1 meesho-pink text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+      </header>
+
+      <!-- Search Orders & Filter Bar (Matching Image 4) -->
+      <div class="px-4 pt-3 pb-2 bg-white border-b border-gray-100">
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-2.5"></i>
+            <input type="text" id="orderSearchInput" oninput="filterOrdersList()" placeholder="Search by Mobile Number or Order ID..." 
+                   class="w-full border border-gray-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold focus:outline-none focus:border-[#9F2089]">
+          </div>
+          <button type="button" onclick="loadOrdersView()" class="flex items-center gap-1 px-3 py-2 text-xs font-bold meesho-text bg-purple-50 rounded-xl border border-purple-100 shrink-0">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Search
+          </button>
+        </div>
+      </div>
+
+      <!-- Orders Container / Empty State (Matching Image 4) -->
+      <div id="ordersPageContainer" class="flex-1 p-4 space-y-3"></div>
+    </div>
+
+    <!-- ==================== TAB 2: MY ACCOUNT VIEW (MATCHING IMAGE 2) ==================== -->
+    <div id="viewAccount" class="hidden flex-1 flex flex-col bg-gray-50">
+      <!-- Top Bar (Matching Image 2) -->
+      <header class="sticky top-0 z-40 bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+        <h1 class="font-extrabold text-sm md:text-base text-gray-900 uppercase tracking-wide">ACCOUNT</h1>
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="switchMainTab('home')" class="p-1.5 text-gray-700 hover:bg-gray-100 rounded-full">
+            <i data-lucide="search" class="w-5 h-5"></i>
+          </button>
+          <button type="button" onclick="openCart()" class="relative p-1.5 text-gray-700 hover:bg-gray-100 rounded-full">
+            <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Profile Header Card (Matching Image 2 - Clickable to Edit Profile) -->
+      <div class="bg-white px-4 py-4 border-b border-gray-200">
+        <div onclick="openEditProfileModal()" class="flex items-center justify-between cursor-pointer active:opacity-80">
+          <div class="flex items-center gap-3">
+            <div id="accPageAvatar" class="w-14 h-14 rounded-full bg-amber-100 border-2 border-[#9F2089] meesho-text font-extrabold text-xl flex items-center justify-center shrink-0">U</div>
+            <div>
+              <h2 id="accPageName" class="font-extrabold text-base text-gray-900">Guest Customer</h2>
+              <p id="accPagePhone" class="text-xs text-gray-500 font-semibold mt-0.5">Apna Mobile Number daal kar Account kholein</p>
+              <span class="inline-block text-[10px] font-bold meesho-text mt-0.5">✏️ Edit Profile & Address</span>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+        </div>
+
+        <!-- Mobile Number Quick Login / Switch Box -->
+        <div class="mt-3 pt-3 border-t border-gray-100 flex gap-2">
+          <input type="tel" id="accMobileLookupInput" maxlength="10" placeholder="Enter 10-digit Mobile Number" onkeyup="if(event.key==='Enter') loginWithMobileAccount()" class="flex-1 bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs font-bold">
+          <button type="button" onclick="loginWithMobileAccount()" class="meesho-pink text-white text-xs font-bold px-4 py-2 rounded-xl">Verify / Open</button>
+        </div>
+        <p id="accPageSavedAddress" class="hidden text-xs text-gray-600 mt-2 bg-purple-50/60 p-2.5 rounded-xl border border-purple-100"></p>
+      </div>
+
+      <!-- 2 Action Cards: Help Centre & Track Orders (Matching Image 2) -->
+      <div class="grid grid-cols-2 gap-3 p-4 bg-white border-b border-gray-200">
+        <a id="accHelpCentreLink" href="https://wa.me/918573851585?text=Namaste%20Arsh%20Digital%20Mart,%20mujhe%20help%20chahiye." target="_blank" rel="noopener noreferrer" class="border border-gray-200 rounded-2xl p-3.5 flex flex-col items-center justify-center text-center hover:bg-gray-50">
+          <i data-lucide="phone-call" class="w-5 h-5 text-blue-600 mb-1.5"></i>
+          <span class="text-xs font-bold text-gray-800">Help Centre</span>
+        </a>
+        <button type="button" onclick="switchMainTab('orders')" class="border border-gray-200 rounded-2xl p-3.5 flex flex-col items-center justify-center text-center hover:bg-gray-50">
+          <i data-lucide="package-check" class="w-5 h-5 meesho-text mb-1.5"></i>
+          <span class="text-xs font-bold text-gray-800">My Orders</span>
+        </button>
+      </div>
+
+      <!-- Clean Menu List (Matching Image 2) -->
+      <div class="mt-2 bg-white divide-y divide-gray-100 border-y border-gray-200">
+        <div class="px-4 py-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <i data-lucide="qr-code" class="w-5 h-5 text-blue-600"></i>
+            <div>
+              <p class="text-xs font-bold text-gray-800">Store UPI Payment ID</p>
+              <p id="accStoreUpiText" class="text-[11px] text-gray-500">8573851585@ibl</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold bg-green-50 text-green-700 px-2 py-0.5 rounded">Verified</span>
+        </div>
+
+        <button type="button" onclick="openCart()" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-gray-50">
+          <div class="flex items-center gap-3">
+            <i data-lucide="shopping-bag" class="w-5 h-5 meesho-text"></i>
+            <span class="text-xs font-bold text-gray-800">My Shopping Cart</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+        </button>
+
+        <div class="px-4 py-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <i data-lucide="map-pin" class="w-5 h-5 text-amber-600"></i>
+            <div>
+              <p class="text-xs font-bold text-gray-800">Shop Address</p>
+              <p id="accShopFullAddr" class="text-[11px] text-gray-500">Pakkhopur, Chandauli, UP - 232109</p>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="btnLogoutAcc" onclick="logoutAccount()" class="hidden w-full px-4 py-3.5 flex items-center gap-3 text-left text-red-600 hover:bg-red-50">
+          <i data-lucide="log-out" class="w-5 h-5"></i>
+          <span class="text-xs font-bold">Switch / Logout Mobile Number</span>
         </button>
       </div>
     </div>
 
-    <!-- SEARCH BAR -->
-    <div class="relative">
-      <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-2.5"></i>
-      <input type="text" id="searchInput" oninput="filterProducts()" placeholder="Search CSC, Shadi Card, CCTV, Accessories..." 
-             class="w-full bg-gray-100 text-sm pl-9 pr-3 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#9F2089] focus:bg-white transition">
-    </div>
-  </header>
-
-  <!-- DYNAMIC IMAGE SLIDER BANNER (REPLACED STATIC BANNER) -->
-  <div class="px-3 pt-3">
-    <div id="bannerSliderWrapper" class="relative w-full h-40 rounded-2xl overflow-hidden shadow-md bg-gray-100 border border-gray-100">
-      <div id="bannerSlidesContainer" class="w-full h-full relative">
-        <!-- Slides injected dynamically -->
-      </div>
-      <!-- Prev/Next Controls -->
-      <button onclick="prevBanner()" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/35 hover:bg-black/55 text-white p-1 rounded-full backdrop-blur-sm">
-        <i data-lucide="chevron-left" class="w-4 h-4"></i>
-      </button>
-      <button onclick="nextBanner()" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/35 hover:bg-black/55 text-white p-1 rounded-full backdrop-blur-sm">
-        <i data-lucide="chevron-right" class="w-4 h-4"></i>
-      </button>
-      <!-- Dots Indicator -->
-      <div id="bannerDots" class="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5 z-10"></div>
-      <!-- Active Promo Pill Overlay -->
-      <div id="activePromoBanner" class="hidden absolute top-2 right-2 z-10">
-        <span class="bg-yellow-300/95 text-gray-900 text-[10px] font-extrabold px-2 py-0.5 rounded-md shadow inline-flex items-center gap-1">
-          <i data-lucide="tag" class="w-2.5 h-2.5"></i> Code: <span id="bannerPromoCode"></span>
-        </span>
-      </div>
-    </div>
   </div>
 
-  <!-- CATEGORIES SLIDER (5 CATEGORIES) -->
-  <div class="px-3 pt-3 pb-2">
-    <div class="flex gap-2 overflow-x-auto hide-scrollbar py-1" id="categoryBar">
-      <button onclick="selectCategory('All')" class="cat-btn active shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold meesho-pink text-white shadow-sm" data-cat="All">All Items</button>
-      <button onclick="selectCategory('CSC Services')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700" data-cat="CSC Services">🏛️ CSC Services</button>
-      <button onclick="selectCategory('Printing & Cards')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700" data-cat="Printing & Cards">🖨️ Printing & Cards</button>
-      <button onclick="selectCategory('Mobile Accessories')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700" data-cat="Mobile Accessories">🎧 Mobile Accessories</button>
-      <button onclick="selectCategory('CCTV & Security')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700" data-cat="CCTV & Security">📹 CCTV & Security</button>
-      <button onclick="selectCategory('Other')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700" data-cat="Other">📦 Other</button>
-    </div>
-  </div>
-
-  <!-- PRODUCT GRID -->
-  <main class="px-3 pt-1">
-    <div class="flex items-center justify-between mb-2">
-      <h3 class="font-bold text-gray-800 text-sm" id="sectionTitle">Products & Services For You</h3>
-      <span class="text-[11px] text-gray-500" id="itemCount">Loading...</span>
-    </div>
-
-    <div id="loadingSkeleton" class="grid grid-cols-2 gap-2.5">
-      <div class="bg-gray-100 h-56 rounded-xl animate-pulse"></div>
-      <div class="bg-gray-100 h-56 rounded-xl animate-pulse"></div>
-      <div class="bg-gray-100 h-56 rounded-xl animate-pulse"></div>
-      <div class="bg-gray-100 h-56 rounded-xl animate-pulse"></div>
-    </div>
-
-    <div id="productGrid" class="grid grid-cols-2 gap-2.5 hidden"></div>
-    
-    <div id="emptyState" class="hidden text-center py-12">
-      <i data-lucide="package-open" class="w-12 h-12 text-gray-300 mx-auto mb-2"></i>
-      <p class="text-sm font-semibold text-gray-500">Koi product nahi mila</p>
-    </div>
-  </main>
-
-  <!-- BOTTOM NAVIGATION -->
-  <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-gray-200 flex justify-around py-2 z-30">
-    <button onclick="resetHome()" class="flex flex-col items-center meesho-text">
-      <i data-lucide="home" class="w-5 h-5"></i>
-      <span class="text-[10px] font-bold mt-0.5">Home</span>
+  <!-- ==================== FIXED BOTTOM NAVIGATION (EXACT 4 ITEMS FROM IMAGES: HOME, CATEGORIES, MY ORDERS, ACCOUNT) ==================== -->
+  <nav class="fixed bottom-0 left-0 right-0 max-w-6xl mx-auto bg-white border-t border-gray-200 flex justify-around items-center py-2 z-40 shadow-[0_-2px_10px_rgba(0,0,0,0.05)] md:hidden">
+    <button type="button" onclick="switchMainTab('home')" id="navBtnHome" class="nav-tab-btn flex-1 flex flex-col items-center justify-center meesho-text py-0.5">
+      <i data-lucide="home" class="w-5 h-5 pointer-events-none"></i>
+      <span class="text-[10px] font-extrabold mt-0.5 pointer-events-none">Home</span>
     </button>
-    <button onclick="openTrackModal()" class="flex flex-col items-center text-gray-500 hover:text-gray-900">
-      <i data-lucide="package-search" class="w-5 h-5"></i>
-      <span class="text-[10px] font-semibold mt-0.5">Track Order</span>
+    <button type="button" onclick="switchMainTab('categories')" id="navBtnCategories" class="nav-tab-btn flex-1 flex flex-col items-center justify-center text-gray-500 py-0.5">
+      <i data-lucide="layout-grid" class="w-5 h-5 pointer-events-none"></i>
+      <span class="text-[10px] font-semibold mt-0.5 pointer-events-none">Categories</span>
     </button>
-    <button onclick="openCart()" class="flex flex-col items-center text-gray-500 hover:text-gray-900 relative">
-      <i data-lucide="shopping-bag" class="w-5 h-5"></i>
-      <span class="text-[10px] font-semibold mt-0.5">My Cart</span>
-      <span id="navCartBadge" class="hidden absolute top-0 right-2 meesho-pink text-white text-[9px] font-bold px-1 rounded-full">0</span>
+    <button type="button" onclick="switchMainTab('orders')" id="navBtnOrders" class="nav-tab-btn flex-1 flex flex-col items-center justify-center text-gray-500 py-0.5">
+      <i data-lucide="package" class="w-5 h-5 pointer-events-none"></i>
+      <span class="text-[10px] font-semibold mt-0.5 pointer-events-none">My Orders</span>
     </button>
-    <a id="bottomWaHelp" href="https://wa.me/918573851585?text=Namaste%20Arsh%20Digital%20Mart,%20mujhe%20ek%20jaankari%20chahiye." target="_blank" class="flex flex-col items-center text-green-600">
-      <i data-lucide="message-circle" class="w-5 h-5"></i>
-      <span class="text-[10px] font-bold mt-0.5">Help</span>
-    </a>
+    <button type="button" onclick="switchMainTab('account')" id="navBtnAccount" class="nav-tab-btn flex-1 flex flex-col items-center justify-center text-gray-500 py-0.5">
+      <i data-lucide="smile" class="w-5 h-5 pointer-events-none"></i>
+      <span class="text-[10px] font-semibold mt-0.5 pointer-events-none">Account</span>
+    </button>
   </nav>
 
-  <!-- PRODUCT DETAIL MODAL -->
-  <div id="productModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-end justify-center">
-    <div class="bg-white w-full max-w-md rounded-t-3xl max-h-[90vh] overflow-y-auto slide-up p-4">
+
+  <!-- ==================== EDIT PROFILE INFORMATION MODAL (MATCHING IMAGE 5) ==================== -->
+  <div id="editProfileModal" class="fixed inset-0 bg-white z-50 hidden flex flex-col max-w-2xl mx-auto shadow-2xl">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-10 bg-white border-b border-gray-200 px-4 py-3.5 flex items-center gap-3">
+      <button type="button" onclick="closeEditProfileModal()" class="p-1 text-gray-800 hover:bg-gray-100 rounded-full">
+        <i data-lucide="chevron-left" class="w-6 h-6"></i>
+      </button>
+      <h1 class="font-extrabold text-sm md:text-base text-gray-900 uppercase tracking-wide">EDIT PROFILE INFORMATION</h1>
+    </header>
+
+    <!-- Clean Form Fields (Exact fields requested: Full Name, Mobile Number, Gaon/Mohalla, Road, Nearest Area, Block, District, Pin Code) -->
+    <div class="flex-1 overflow-y-auto px-5 py-5 space-y-5">
+      <div>
+        <label class="text-[11px] font-bold text-gray-500 block">Full Name *</label>
+        <input type="text" id="epFullName" placeholder="Apna Poora Naam likhein"
+               class="w-full border-b border-gray-300 focus:border-[#9F2089] py-2 text-sm font-bold text-gray-900 focus:outline-none bg-transparent">
+      </div>
+
+      <div>
+        <label class="text-[11px] font-bold text-gray-500 block">Mobile Number *</label>
+        <input type="tel" id="epPhone" maxlength="10" placeholder="10-digit Mobile Number"
+               class="w-full border-b border-gray-300 focus:border-[#9F2089] py-2 text-sm font-bold text-gray-900 focus:outline-none bg-transparent">
+      </div>
+
+      <div>
+        <label class="text-[11px] font-bold text-gray-500 block">Gaon / Mohalla *</label>
+        <input type="text" id="epVillage" placeholder="Gaon ya Mohalla ka naam"
+               class="w-full border-b border-gray-300 focus:border-[#9F2089] py-2 text-sm font-bold text-gray-900 focus:outline-none bg-transparent">
+      </div>
+
+      <div>
+        <label class="text-[11px] font-bold text-gray-500 block">Road</label>
+        <input type="text" id="epRoad" placeholder="Road / Marg ka naam"
+               class="w-full border-b border-gray-300 focus:border-[#9F2089] py-2 text-sm font-bold text-gray-900 focus:outline-none bg-transparent">
+      </div>
+
+      <div>
+        <label class="text-[11px] font-bold text-gray-500 block">Nearest Area / Landmark</label>
+        <input type="text" id="epLandmark" placeholder="Pass ki jagah / Landmark"
+               class="w-full border-b border-gray-300 focus:border-[#9F2089] py-2 text-sm font-bold text-gray-900 focus:outline-none bg-transparent">
+      </div>
+
+      <div>
+        <label class="text-[11px] font-bold text-gray-500 block">Block *</label>
+        <input type="text" id="epBlock" placeholder="Jaise: Chahaniya"
+               class="w-full border-b border-gray-300 focus:border-[#9F2089] py-2 text-sm font-bold text-gray-900 focus:outline-none bg-transparent">
+      </div>
+
+      <div>
+        <label class="text-[11px] font-bold text-gray-500 block">District *</label>
+        <input type="text" id="epDistrict" placeholder="Jaise: Chandauli"
+               class="w-full border-b border-gray-300 focus:border-[#9F2089] py-2 text-sm font-bold text-gray-900 focus:outline-none bg-transparent">
+      </div>
+
+      <div>
+        <label class="text-[11px] font-bold text-gray-500 block">Pin Code *</label>
+        <input type="tel" id="epPincode" maxlength="6" placeholder="Jaise: 232109"
+               class="w-full border-b border-gray-300 focus:border-[#9F2089] py-2 text-sm font-bold text-gray-900 focus:outline-none bg-transparent">
+      </div>
+    </div>
+
+    <!-- Bottom Fixed Save Button (Matching Image 5) -->
+    <div class="p-4 bg-white border-t border-gray-100">
+      <button type="button" id="epSaveBtn" onclick="saveEditedProfile()" class="w-full meesho-pink text-white font-extrabold py-3.5 rounded-xl text-sm shadow-md active:scale-[0.99] transition">
+        Save
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== PRODUCT DETAIL MODAL ==================== -->
+  <div id="productModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl md:rounded-3xl max-h-[90vh] overflow-y-auto slide-up p-4 md:p-5 shadow-2xl">
       <div class="flex justify-between items-center pb-2 border-b border-gray-100">
         <span id="modalCat" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-50 meesho-text"></span>
-        <button onclick="closeProductModal()" class="p-1.5 bg-gray-100 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button type="button" onclick="closeProductModal()" class="p-1.5 bg-gray-100 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="mt-3">
         <img id="modalImg" src="" alt="" class="w-full h-56 object-cover rounded-2xl bg-gray-50 border border-gray-100">
@@ -151,7 +472,33 @@
         <p id="modalMoqBadge" class="hidden text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg mt-2 inline-block"></p>
         <p id="modalDesc" class="text-xs text-gray-600 mt-2.5 leading-relaxed"></p>
 
-        <!-- REQUIRED DOCUMENTS GUIDE (FOR CSC / PRINTING) -->
+        <!-- CSC SERVICE DELIVERY MODE: SOFT COPY vs HARD COPY -->
+        <div id="cscCopySelectorBox" class="hidden mt-3 bg-purple-50/70 border border-purple-200 rounded-xl p-3 space-y-2">
+          <label class="text-xs font-extrabold text-purple-900 flex items-center gap-1.5">
+            <i data-lucide="file-text" class="w-4 h-4 meesho-text"></i> Delivery Format Chunein (Soft Copy / Hard Copy):
+          </label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-start gap-2 bg-white border border-gray-200 p-2.5 rounded-xl cursor-pointer has-[:checked]:border-[#9F2089] has-[:checked]:bg-purple-50">
+              <input type="radio" name="cscCopyType" value="Soft Copy (PDF on WhatsApp)" checked onchange="updateCscCopyHint()" class="mt-0.5">
+              <div>
+                <span class="text-xs font-extrabold text-gray-900 block">📄 Soft Copy (PDF)</span>
+                <span class="text-[10px] text-green-700 font-semibold">WhatsApp par PDF</span>
+              </div>
+            </label>
+            <label class="flex items-start gap-2 bg-white border border-gray-200 p-2.5 rounded-xl cursor-pointer has-[:checked]:border-[#9F2089] has-[:checked]:bg-purple-50">
+              <input type="radio" name="cscCopyType" value="Hard Copy (Printed Physical Copy)" onchange="updateCscCopyHint()" class="mt-0.5">
+              <div>
+                <span class="text-xs font-extrabold text-gray-900 block">🖨️ Hard Copy</span>
+                <span class="text-[10px] text-gray-600 font-semibold">Printed Copy</span>
+              </div>
+            </label>
+          </div>
+          <p id="cscCopyHintText" class="text-[11px] text-purple-900 bg-white/80 p-2 rounded-lg border border-purple-100 font-medium">
+            ✅ <b>Soft Copy:</b> Aapki service PDF format mein seedha aapke WhatsApp number par bhej di jayegi (Hard copy nahi milegi).
+          </p>
+        </div>
+
+        <!-- REQUIRED DOCUMENTS GUIDE -->
         <div id="modalDocsBox" class="hidden mt-3 bg-blue-50 border border-blue-100 rounded-xl p-3">
           <h4 class="text-xs font-extrabold text-blue-900 flex items-center gap-1.5">
             <i data-lucide="file-check-2" class="w-4 h-4 text-blue-600"></i> Zaroori Documents / Jankari:
@@ -169,11 +516,11 @@
         <!-- QUANTITY & ADD TO CART -->
         <div class="flex items-center gap-3 mt-4 pt-3 border-t border-gray-100">
           <div class="flex items-center border border-gray-200 rounded-xl overflow-hidden">
-            <button onclick="changeModalQty(-1)" class="px-3 py-2 bg-gray-50 font-bold text-gray-700">-</button>
+            <button type="button" onclick="changeModalQty(-1)" class="px-3 py-2 bg-gray-50 font-bold text-gray-700">-</button>
             <span id="modalQty" class="px-3.5 py-2 text-sm font-extrabold">1</span>
-            <button onclick="changeModalQty(1)" class="px-3 py-2 bg-gray-50 font-bold text-gray-700">+</button>
+            <button type="button" onclick="changeModalQty(1)" class="px-3 py-2 bg-gray-50 font-bold text-gray-700">+</button>
           </div>
-          <button id="modalAddBtn" onclick="addCurrentProductToCart()" class="flex-1 meesho-pink text-white font-bold py-3 rounded-xl text-sm shadow-md flex items-center justify-center gap-2">
+          <button type="button" id="modalAddBtn" onclick="addCurrentProductToCart()" class="flex-1 meesho-pink text-white font-bold py-3 rounded-xl text-sm shadow-md flex items-center justify-center gap-2">
             <i data-lucide="shopping-cart" class="w-4 h-4"></i> Add to Cart
           </button>
         </div>
@@ -181,14 +528,14 @@
     </div>
   </div>
 
-  <!-- CART & CHECKOUT MODAL -->
-  <div id="cartModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-end justify-center">
-    <div class="bg-white w-full max-w-md rounded-t-3xl max-h-[94vh] overflow-y-auto slide-up p-4">
+  <!-- ==================== CART & CHECKOUT MODAL ==================== -->
+  <div id="cartModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl md:rounded-3xl max-h-[94vh] overflow-y-auto slide-up p-4 md:p-5 shadow-2xl">
       <div class="flex justify-between items-center pb-3 border-b border-gray-100 sticky top-0 bg-white z-10">
         <h2 class="font-extrabold text-base text-gray-900 flex items-center gap-2">
-          <i data-lucide="shopping-bag" class="w-5 meesho-text"></i> Your Cart & Order
+          <i data-lucide="shopping-bag" class="w-5 meesho-text"></i> My Cart & Checkout
         </h2>
-        <button onclick="closeCart()" class="p-1.5 bg-gray-100 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button type="button" onclick="closeCart()" class="p-1.5 bg-gray-100 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
 
       <div id="cartItemsContainer" class="mt-3 space-y-2.5"></div>
@@ -199,29 +546,23 @@
           <label class="text-[11px] font-bold text-gray-700 block mb-1">Have a Promo / Coupon Code?</label>
           <div class="flex gap-2">
             <input type="text" id="couponInput" placeholder="Enter code (e.g. SHADI10)" class="flex-1 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs uppercase font-bold">
-            <button onclick="applyCoupon()" class="meesho-pink text-white text-xs font-bold px-3.5 py-1.5 rounded-lg">Apply</button>
+            <button type="button" onclick="applyCoupon()" class="meesho-pink text-white text-xs font-bold px-3.5 py-1.5 rounded-lg">Apply</button>
           </div>
           <p id="couponMsg" class="text-[11px] mt-1 font-semibold hidden"></p>
         </div>
 
-        <!-- BILL SUMMARY -->
-        <div class="bg-gray-50 p-3 rounded-xl space-y-1.5 text-xs">
-          <div class="flex justify-between text-gray-600"><span>Item Total</span><span id="billSubtotal">₹0</span></div>
-          <div id="discountRow" class="flex justify-between text-green-600 font-bold hidden"><span>Coupon Discount</span><span id="billDiscount">-₹0</span></div>
-          <div class="flex justify-between text-gray-600"><span>Delivery / Service Charge</span><span class="text-green-600 font-bold">FREE</span></div>
-          <div class="flex justify-between font-extrabold text-sm text-gray-900 pt-1.5 border-t border-gray-200">
-            <span>Total Payable</span><span id="billTotal">₹0</span>
-          </div>
-        </div>
-
-        <!-- CUSTOMER DETAILS FORM (NO LOGIN NEEDED) -->
+        <!-- CUSTOMER DETAILS FORM -->
         <div class="space-y-2.5 pt-1">
-          <h3 class="text-xs font-extrabold text-gray-800 uppercase tracking-wide">Delivery / Customer Details</h3>
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-gray-800 uppercase tracking-wide">Delivery / Customer Details</h3>
+            <span class="text-[10px] text-purple-700 font-bold bg-purple-50 px-2 py-0.5 rounded">Auto My Account</span>
+          </div>
+          <input type="tel" id="custPhone" maxlength="10" oninput="onCheckoutPhoneInput()" placeholder="Mobile / WhatsApp Number (10 digit) *" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold">
           <input type="text" id="custName" placeholder="Aapka Poora Naam *" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs">
-          <input type="tel" id="custPhone" maxlength="10" placeholder="Mobile / WhatsApp Number (10 digit) *" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs">
           <div class="grid grid-cols-2 gap-2">
-            <select id="custBlock" class="border border-gray-200 rounded-xl px-2.5 py-2 text-xs bg-white">
-              <option value="Chahaniya">Block: Chahaniya</option>
+            <select id="custBlock" onchange="recalculateTotals()" class="border border-gray-200 rounded-xl px-2.5 py-2 text-xs bg-white">
+              <option value="Shop Pickup (Pakkhopur)">Shop Pickup (Pakkhopur)</option>
+              <option value="Chahaniya" selected>Block: Chahaniya</option>
               <option value="Sakaldiha">Block: Sakaldiha</option>
               <option value="Sadar Chandauli">Block: Sadar Chandauli</option>
               <option value="Mughalsarai / DDU">Block: Mughalsarai</option>
@@ -230,11 +571,24 @@
               <option value="Barahani">Block: Barahani</option>
               <option value="Niyamtabad">Block: Niyamtabad</option>
               <option value="Naugarh">Block: Naugarh</option>
-              <option value="Shop Pickup (Pakkhopur)">Shop Pickup (Pakkhopur)</option>
+              <option value="Outside Chandauli">Outside Chandauli</option>
             </select>
             <input type="text" id="custPincode" value="232109" placeholder="Pincode" class="border border-gray-200 rounded-xl px-3 py-2 text-xs">
           </div>
           <textarea id="custAddress" rows="2" placeholder="Gaanv / Mohalla / Landmark ka poora pata *" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs"></textarea>
+        </div>
+
+        <!-- BILL SUMMARY WITH SHIPPING CHARGE -->
+        <div class="bg-gray-50 p-3 rounded-xl space-y-1.5 text-xs border border-gray-100">
+          <div class="flex justify-between text-gray-600"><span>Item Total</span><span id="billSubtotal">₹0</span></div>
+          <div id="discountRow" class="flex justify-between text-green-600 font-bold hidden"><span>Coupon Discount</span><span id="billDiscount">-₹0</span></div>
+          <div class="flex justify-between text-gray-700">
+            <span id="shippingLabel">Delivery / Shipping Charge</span>
+            <span id="billShipping" class="font-bold text-green-600">FREE</span>
+          </div>
+          <div class="flex justify-between font-extrabold text-sm text-gray-900 pt-1.5 border-t border-gray-200">
+            <span>Total Payable</span><span id="billTotal">₹0</span>
+          </div>
         </div>
 
         <!-- SERVICE / INSTALLATION SLOT -->
@@ -254,54 +608,65 @@
           </div>
         </div>
 
-        <!-- PAYMENT METHOD & DYNAMIC UPI QR -->
+        <!-- PAYMENT METHOD & 50% COD QR CODE -->
         <div class="border border-gray-200 rounded-xl p-3 space-y-2.5">
           <h3 class="text-xs font-extrabold text-gray-800">Payment Mode Chunein</h3>
           <div class="grid grid-cols-2 gap-2">
-            <label class="flex items-center gap-2 border border-gray-200 p-2 rounded-xl cursor-pointer has-[:checked]:border-[#9F2089] has-[:checked]:bg-purple-50">
-              <input type="radio" id="upiRadioInput" name="payMode" value="Online UPI (8573851585@ibl)" checked onchange="toggleUpiBox()">
-              <span class="text-xs font-bold">UPI / QR Pay</span>
-            </label>
-            <label class="flex items-center gap-2 border border-gray-200 p-2 rounded-xl cursor-pointer has-[:checked]:border-[#9F2089] has-[:checked]:bg-purple-50">
-              <input type="radio" name="payMode" value="Cash on Delivery / Shop" onchange="toggleUpiBox()">
-              <span class="text-xs font-bold">Cash / COD</span>
-            </label>
+            <button type="button" id="btnModeUpi" onclick="selectPaymentMode('upi')" class="flex items-center justify-center gap-2 border-2 border-[#9F2089] bg-purple-50 text-[#9F2089] p-2.5 rounded-xl cursor-pointer font-bold text-xs">
+              <span>💳 Full UPI / QR</span>
+            </button>
+            <button type="button" id="btnModeCod" onclick="selectPaymentMode('cod')" class="flex items-center justify-center gap-2 border border-gray-200 bg-white text-gray-700 p-2.5 rounded-xl cursor-pointer font-bold text-xs">
+              <span>💵 Cash / COD</span>
+            </button>
+          </div>
+
+          <div id="codRuleBanner" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900 space-y-1">
+            <p class="font-extrabold flex items-center gap-1 text-amber-800">
+              <i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i> COD Order Rule (50% Advance Required):
+            </p>
+            <p id="codRuleText" class="leading-relaxed">
+              Cash on Delivery (COD) ke liye kul bill ka <b>50% advance (<span id="codAdvanceAmt" class="font-extrabold text-[#9F2089]">₹0</span>)</b> abhi UPI se pay karna anivarya hai. Baaki 50% (<span id="codBalanceAmt" class="font-extrabold">₹0</span>) delivery ke samay cash dein.
+            </p>
           </div>
 
           <div id="upiQrBox" class="bg-gray-50 p-3 rounded-xl text-center border border-dashed border-gray-300">
-            <p class="text-[11px] font-bold text-gray-700 mb-1.5">Scan QR or Pay to UPI: <span id="displayUpiId" class="meesho-text">8573851585@ibl</span></p>
+            <p id="qrPayHeading" class="text-[11px] font-bold text-gray-700 mb-1">Scan QR or Pay Full Amount to UPI:</p>
+            <p class="text-xs font-extrabold meesho-text mb-1.5"><span id="displayUpiId">8573851585@ibl</span> • Pay: <span id="qrPayAmount">₹0</span></p>
             <img id="dynamicQrImg" src="" alt="UPI QR" class="w-36 h-36 mx-auto rounded-lg border bg-white p-1">
-            <a id="upiDeepLink" href="#" class="mt-2 inline-flex items-center gap-1 bg-indigo-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
-              <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Pay via UPI App
+            <a id="upiDeepLink" href="#" class="mt-2 inline-flex items-center gap-1 bg-indigo-600 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Pay <span id="upiBtnAmount">₹0</span> via UPI App
             </a>
-            <p class="text-[10px] text-gray-500 mt-1.5">Payment ke baad niche button dabakar WhatsApp par screenshot bhej dein.</p>
+            <p class="text-[10px] text-gray-500 mt-1.5">Payment ke baad niche button dabakar WhatsApp par bill aur screenshot bhej dein.</p>
           </div>
         </div>
 
-        <!-- PROCEED TO WHATSAPP ORDER BUTTON -->
-        <button id="placeOrderBtn" onclick="placeOrderAndWhatsApp()" class="w-full bg-green-600 hover:bg-green-700 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-lg flex items-center justify-center gap-2">
-          <i data-lucide="send" class="w-4 h-4"></i> Proceed to Buy on WhatsApp
+        <button id="placeOrderBtn" type="button" onclick="placeOrderAndWhatsApp()" class="w-full bg-green-600 hover:bg-green-700 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-lg flex items-center justify-center gap-2">
+          <i data-lucide="send" class="w-4 h-4"></i> Submit Order & Send Bill on WhatsApp
         </button>
       </div>
     </div>
   </div>
 
-  <!-- TRACK ORDER MODAL (WITHOUT LOGIN) -->
-  <div id="trackModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-end justify-center">
-    <div class="bg-white w-full max-w-md rounded-t-3xl max-h-[85vh] overflow-y-auto slide-up p-4">
-      <div class="flex justify-between items-center pb-3 border-b border-gray-100">
-        <h2 class="font-extrabold text-base text-gray-900 flex items-center gap-2">
-          <i data-lucide="truck" class="w-5 meesho-text"></i> Track Your Order
-        </h2>
-        <button onclick="closeTrackModal()" class="p-1.5 bg-gray-100 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+  <!-- INSTANT ORDER CONFIRMATION MODAL -->
+  <div id="orderSuccessModal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 text-center shadow-2xl space-y-3">
+      <div class="w-14 h-14 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto">
+        <i data-lucide="check-circle-2" class="w-8 h-8"></i>
       </div>
-      <div class="mt-3">
-        <p class="text-xs text-gray-500 mb-2">Apna 10-digit Mobile Number ya Order ID (jaise ADM-101) daalein:</p>
-        <div class="flex gap-2">
-          <input type="text" id="trackInput" placeholder="Mobile Number or Order ID" class="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold">
-          <button onclick="searchOrders()" class="meesho-pink text-white font-bold px-4 py-2 rounded-xl text-xs">Search</button>
-        </div>
-        <div id="trackResults" class="mt-4 space-y-2.5"></div>
+      <h2 class="font-extrabold text-lg text-gray-900">Order Confirmed!</h2>
+      <p class="text-xs text-gray-600">Aapka order save ho gaya hai aur aapke mobile number se <b>My Account</b> ban gaya hai.</p>
+      <div class="bg-purple-50 border border-purple-200 rounded-xl py-2.5 px-4">
+        <span class="text-[11px] text-gray-500 block">Your Order ID</span>
+        <span id="successOrderId" class="text-lg font-extrabold meesho-text tracking-wider">ADM-0000</span>
+      </div>
+      <div class="flex flex-col gap-2 pt-2">
+        <a id="successWaLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full bg-green-600 text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
+          <i data-lucide="message-circle" class="w-4 h-4"></i> Open WhatsApp & Send Bill
+        </a>
+        <button type="button" onclick="closeSuccessModal(); switchMainTab('orders');" class="w-full bg-purple-100 meesho-text font-bold py-2.5 rounded-xl text-xs">
+          View in My Orders & Track Status
+        </button>
+        <button type="button" onclick="closeSuccessModal()" class="text-xs text-gray-400 font-semibold py-1">Close</button>
       </div>
     </div>
   </div>
@@ -309,14 +674,17 @@
 <script>
   const DB_URL = "https://arsh-digital-mart-default-rtdb.asia-southeast1.firebasedatabase.app";
   
-  // Dynamic Profile State (Loaded from Firebase)
   let storeProfile = {
     storeName: "Arsh Digital Mart",
     ownerName: "Imaran Ahamad",
     mobile: "8573851585",
     upiId: "8573851585@ibl",
-    shortAddress: "Pakkhopur, Chandauli (232109)",
+    shortAddress: "आपका अपना डिजिटल बाज़ार और जन सेवा केंद्र",
     fullAddress: "Pakkhopur Post Kanwar Chahaniya Road Chandauli UP-232109",
+    codNote: "COD ke liye kul rashi ka 50% advance UPI payment anivarya hai, baaki 50% delivery par cash dein.",
+    shippingMode: "free",
+    shippingCharge: 0,
+    freeShippingMin: 500,
     photoUrl: ""
   };
 
@@ -326,11 +694,29 @@
 
   let allProducts = [];
   let allCoupons = {};
-  let cart = JSON.parse(localStorage.getItem('adm_cart') || '[]');
+  let cachedOrders = [];
+  let cart = [];
+  try {
+    cart = JSON.parse(localStorage.getItem('adm_cart') || '[]');
+    if (!Array.isArray(cart)) cart = [];
+  } catch (e) {
+    cart = [];
+  }
+
   let selectedCategory = 'All';
+  let selectedSplitCat = 'All';
   let currentProduct = null;
   let currentQty = 1;
   let appliedCoupon = null;
+  let selectedPayType = 'upi';
+  let activeMainTab = 'home';
+
+  let savedAccount = null;
+  try {
+    savedAccount = JSON.parse(localStorage.getItem('adm_customer_account') || 'null');
+  } catch (e) {
+    savedAccount = null;
+  }
 
   const DEFAULT_BANNERS = [
     {
@@ -361,10 +747,7 @@
       inStock: true,
       image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=500&q=80",
       description: "UP e-District portal se Aay (Income), Jati (Caste) ya Niwas (Domicile) praman patra online aavedan. 7-10 din mein digital signed certificate.",
-      docs: "1. Aadhar Card (Aage-Peeche)
-2. Passport Size Photo
-3. Swam-Pramanit Ghoshna Patra
-4. Ration Card / Bijli Bill (agar ho)"
+      docs: "1. Aadhar Card (Aage-Peeche)\n2. Passport Size Photo\n3. Swam-Pramanit Ghoshna Patra\n4. Ration Card / Bijli Bill (agar ho)"
     },
     "p2": {
       id: "p2",
@@ -376,9 +759,7 @@
       inStock: true,
       image: "https://images.unsplash.com/photo-1607190074257-dd4b7af0309f?auto=format&fit=crop&w=500&q=80",
       description: "Golden foil aur glossy finish ke saath 100 Shadi Cards ki chhapai sahit. Matter WhatsApp par bhejein, pehle design proof dikhaya jayega.",
-      docs: "1. Ladka aur Ladki ka naam, Mata-Pita ka naam
-2. Vivah ki tarikh aur karyakram
-3. Pata aur Mobile Number"
+      docs: "1. Ladka aur Ladki ka naam, Mata-Pita ka naam\n2. Vivah ki tarikh aur karyakram\n3. Pata aur Mobile Number"
     },
     "p3": {
       id: "p3",
@@ -390,8 +771,7 @@
       inStock: true,
       image: "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=500&q=80",
       description: "Garam chai ya coffee dalte hi aapki photo dikhane wala black magic mug. Birthday aur Anniversary gift ke liye best.",
-      docs: "1. High quality photo WhatsApp par bhejein
-2. Mug par likhne wala message/naam"
+      docs: "1. High quality photo WhatsApp par bhejein\n2. Mug par likhne wala message/naam"
     },
     "p4": {
       id: "p4",
@@ -419,33 +799,118 @@
     }
   };
 
+  function safeRenderIcons() {
+    try {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    } catch (e) {}
+  }
+
   async function initApp() {
-    lucide.createIcons();
+    safeRenderIcons();
     updateCartBadges();
+    syncAccountUIState();
     await loadLiveData();
-    setInterval(loadLiveData, 25000);
+    setInterval(loadLiveData, 20000);
+  }
+
+  // SWITCH BETWEEN THE 4 MAIN SCREENS (HOME, CATEGORIES, MY ORDERS, ACCOUNT)
+  function switchMainTab(tab) {
+    activeMainTab = tab;
+    const views = ['Home', 'Categories', 'Orders', 'Account'];
+    views.forEach(v => {
+      const el = document.getElementById('view' + v);
+      const navBtn = document.getElementById('navBtn' + v);
+      if (v.toLowerCase() === tab) {
+        if (el) el.classList.remove('hidden');
+        if (navBtn) {
+          navBtn.classList.add('meesho-text');
+          navBtn.classList.remove('text-gray-500');
+          const sp = navBtn.querySelector('span');
+          if (sp) sp.classList.replace('font-semibold', 'font-extrabold');
+        }
+      } else {
+        if (el) el.classList.add('hidden');
+        if (navBtn) {
+          navBtn.classList.remove('meesho-text');
+          navBtn.classList.add('text-gray-500');
+          const sp = navBtn.querySelector('span');
+          if (sp) sp.classList.replace('font-extrabold', 'font-semibold');
+        }
+      }
+    });
+
+    if (tab === 'categories') {
+      renderSplitCategoryGrid();
+    } else if (tab === 'orders') {
+      loadOrdersView();
+    } else if (tab === 'account') {
+      syncAccountUIState();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    safeRenderIcons();
+  }
+
+  function syncAccountUIState() {
+    const greetSub = document.getElementById('headerGreetingSub');
+    const accAvatar = document.getElementById('accPageAvatar');
+    const accName = document.getElementById('accPageName');
+    const accPhone = document.getElementById('accPagePhone');
+    const accAddr = document.getElementById('accPageSavedAddress');
+    const logoutBtn = document.getElementById('btnLogoutAcc');
+
+    if (savedAccount && savedAccount.phone) {
+      if (greetSub) greetSub.innerText = `Hello, ${savedAccount.name}`;
+      if (accAvatar) accAvatar.innerText = (savedAccount.name || "U").charAt(0).toUpperCase();
+      if (accName) accName.innerText = savedAccount.name || "Customer";
+      if (accPhone) accPhone.innerText = `+91 ${savedAccount.phone}`;
+      if (accAddr) {
+        accAddr.innerText = `📍 ${savedAccount.address}, ${savedAccount.block} - ${savedAccount.pincode}`;
+        accAddr.classList.remove('hidden');
+      }
+      if (logoutBtn) logoutBtn.classList.remove('hidden');
+
+      // Pre-fill checkout fields
+      const pEl = document.getElementById('custPhone');
+      const nEl = document.getElementById('custName');
+      const bEl = document.getElementById('custBlock');
+      const pinEl = document.getElementById('custPincode');
+      const aEl = document.getElementById('custAddress');
+      if (pEl) pEl.value = savedAccount.phone || "";
+      if (nEl) nEl.value = savedAccount.name || "";
+      if (bEl && savedAccount.block) bEl.value = savedAccount.block;
+      if (pinEl && savedAccount.pincode) pinEl.value = savedAccount.pincode;
+      if (aEl) aEl.value = savedAccount.address || "";
+    } else {
+      if (greetSub) greetSub.innerText = `Hello, Welcome to`;
+      if (accAvatar) accAvatar.innerText = "U";
+      if (accName) accName.innerText = "Guest Customer";
+      if (accPhone) accPhone.innerText = "Apna Mobile Number daal kar Account kholein";
+      if (accAddr) accAddr.classList.add('hidden');
+      if (logoutBtn) logoutBtn.classList.add('hidden');
+    }
   }
 
   async function loadLiveData() {
     try {
+      const ts = Date.now();
       const [prodRes, coupRes, profRes, banRes] = await Promise.all([
-        fetch(`${DB_URL}/products.json`),
-        fetch(`${DB_URL}/coupons.json`),
-        fetch(`${DB_URL}/profile.json`),
-        fetch(`${DB_URL}/banners.json`)
+        fetch(`${DB_URL}/products.json?t=${ts}`),
+        fetch(`${DB_URL}/coupons.json?t=${ts}`),
+        fetch(`${DB_URL}/profile.json?t=${ts}`),
+        fetch(`${DB_URL}/banners.json?t=${ts}`)
       ]);
       const prodData = await prodRes.json();
       const coupData = await coupRes.json();
       const profData = await profRes.json();
       const banData = await banRes.json();
 
-      // Apply Profile Data if available
       if (profData) {
         storeProfile = { ...storeProfile, ...profData };
       }
       applyProfileToUI();
 
-      // Apply Banners Data
       if (banData && Object.keys(banData).length > 0) {
         bannerSlides = Object.values(banData);
       } else {
@@ -453,7 +918,6 @@
       }
       renderBannerSlider();
 
-      // Apply Products
       if (prodData && Object.keys(prodData).length > 0) {
         allProducts = Object.keys(prodData).map(k => ({ id: k, ...prodData[k] }));
       } else {
@@ -464,52 +928,70 @@
         allProducts = Object.values(DEFAULT_PRODUCTS);
       }
 
-      // Apply Coupons
       if (coupData) {
         allCoupons = coupData;
         const activeCodes = Object.keys(coupData).filter(c => coupData[c].active);
-        if (activeCodes.length > 0) {
-          document.getElementById('activePromoBanner').classList.remove('hidden');
-          document.getElementById('bannerPromoCode').innerText = activeCodes[0];
+        const promoBanner = document.getElementById('activePromoBanner');
+        const promoCodeEl = document.getElementById('bannerPromoCode');
+        if (activeCodes.length > 0 && promoBanner && promoCodeEl) {
+          promoBanner.classList.remove('hidden');
+          promoCodeEl.innerText = activeCodes[0];
+        } else if (promoBanner) {
+          promoBanner.classList.add('hidden');
         }
       }
 
       document.getElementById('loadingSkeleton').classList.add('hidden');
       renderProducts();
+      if (activeMainTab === 'categories') renderSplitCategoryGrid();
     } catch (e) {
       console.error("Firebase fetch error:", e);
       applyProfileToUI();
-      bannerSlides = DEFAULT_BANNERS;
+      if (bannerSlides.length === 0) bannerSlides = DEFAULT_BANNERS;
       renderBannerSlider();
-      allProducts = Object.values(DEFAULT_PRODUCTS);
+      if (allProducts.length === 0) allProducts = Object.values(DEFAULT_PRODUCTS);
       document.getElementById('loadingSkeleton').classList.add('hidden');
       renderProducts();
     }
   }
 
   function applyProfileToUI() {
-    document.getElementById('headerStoreName').innerText = storeProfile.storeName || "Arsh Digital Mart";
+    const storeEl = document.getElementById('headerStoreName');
+    if (storeEl) storeEl.innerText = storeProfile.storeName || "Arsh Digital Mart";
     document.title = `${storeProfile.storeName} - Online Shopping & CSC Services`;
-    const addrSpan = document.querySelector('#headerStoreAddr span');
-    if (addrSpan) addrSpan.innerText = storeProfile.shortAddress || "Pakkhopur, Chandauli (232109)";
+    
+    const taglineEl = document.getElementById('headerStoreTagline');
+    if (taglineEl) {
+      taglineEl.innerText = storeProfile.shortAddress || "आपका अपना डिजिटल बाज़ार और जन सेवा केंद्र";
+    }
 
     const logoBox = document.getElementById('headerLogoBox');
-    if (storeProfile.photoUrl && storeProfile.photoUrl.trim() !== "") {
-      logoBox.innerHTML = `<img src="${storeProfile.photoUrl}" alt="Logo" class="w-full h-full object-cover">`;
-    } else {
-      logoBox.innerHTML = (storeProfile.storeName || "A").charAt(0).toUpperCase();
+    if (logoBox) {
+      if (storeProfile.photoUrl && storeProfile.photoUrl.trim() !== "") {
+        logoBox.innerHTML = `<img src="${storeProfile.photoUrl}" alt="Logo" class="w-full h-full object-cover">`;
+      } else {
+        logoBox.innerHTML = (storeProfile.storeName || "A").charAt(0).toUpperCase();
+      }
     }
 
     const cleanMob = (storeProfile.mobile || "8573851585").replace(/\D/g, '').slice(-10);
-    document.getElementById('bottomWaHelp').href = `https://wa.me/91${cleanMob}?text=${encodeURIComponent(`Namaste ${storeProfile.storeName}, mujhe ek jaankari chahiye.`)}`;
-    document.getElementById('displayUpiId').innerText = storeProfile.upiId;
-    document.getElementById('upiRadioInput').value = `Online UPI (${storeProfile.upiId})`;
+    const accHelpLink = document.getElementById('accHelpCentreLink');
+    if (accHelpLink) {
+      accHelpLink.href = `https://wa.me/91${cleanMob}?text=${encodeURIComponent(`Namaste ${storeProfile.storeName}, mujhe help chahiye.`)}`;
+    }
+    const accUpi = document.getElementById('accStoreUpiText');
+    if (accUpi) accUpi.innerText = storeProfile.upiId;
+    const accShopAddr = document.getElementById('accShopFullAddr');
+    if (accShopAddr) accShopAddr.innerText = storeProfile.fullAddress;
+
+    const upiDisplay = document.getElementById('displayUpiId');
+    if (upiDisplay) upiDisplay.innerText = storeProfile.upiId;
   }
 
   function renderBannerSlider() {
     const container = document.getElementById('bannerSlidesContainer');
     const dots = document.getElementById('bannerDots');
-    if (!bannerSlides || bannerSlides.length === 0) return;
+    if (!container || !dots || !bannerSlides || bannerSlides.length === 0) return;
     if (currentSlideIdx >= bannerSlides.length) currentSlideIdx = 0;
 
     container.innerHTML = bannerSlides.map((b, i) => `
@@ -517,18 +999,18 @@
         <img src="${b.image}" alt="${b.title || 'Banner'}" class="w-full h-full object-cover">
         ${(b.title || b.subtitle) ? `
           <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex flex-col justify-end p-3.5 pb-6 text-white">
-            ${b.title ? `<h2 class="font-extrabold text-sm leading-tight drop-shadow">${b.title}</h2>` : ''}
-            ${b.subtitle ? `<p class="text-[11px] text-gray-200 mt-0.5 line-clamp-1">${b.subtitle}</p>` : ''}
+            ${b.title ? `<h2 class="font-extrabold text-sm md:text-base leading-tight drop-shadow">${b.title}</h2>` : ''}
+            ${b.subtitle ? `<p class="text-[11px] md:text-xs text-gray-200 mt-0.5 line-clamp-1">${b.subtitle}</p>` : ''}
           </div>
         ` : ''}
       </div>
     `).join('');
 
     dots.innerHTML = bannerSlides.map((_, i) => `
-      <button onclick="goToBanner(${i})" class="h-1.5 rounded-full transition-all ${i === currentSlideIdx ? 'w-5 bg-white' : 'w-1.5 bg-white/50'}"></button>
+      <button type="button" onclick="goToBanner(${i})" class="h-1.5 rounded-full transition-all ${i === currentSlideIdx ? 'w-5 bg-white' : 'w-1.5 bg-white/50'}"></button>
     `).join('');
 
-    lucide.createIcons();
+    safeRenderIcons();
     startBannerAutoPlay();
   }
 
@@ -558,28 +1040,60 @@
     renderBannerSlider();
   }
 
-  function selectCategory(cat) {
+  // HOME CIRCULAR CATEGORY FILTER
+  function selectHomeCategory(cat) {
     selectedCategory = cat;
-    document.querySelectorAll('.cat-btn').forEach(btn => {
+    document.querySelectorAll('.home-cat-circle').forEach(btn => {
+      const ring = btn.querySelector('div');
+      const lbl = btn.querySelector('span');
       if (btn.dataset.cat === cat) {
-        btn.classList.add('meesho-pink', 'text-white', 'font-bold', 'shadow-sm');
-        btn.classList.remove('bg-gray-100', 'text-gray-700', 'font-semibold');
+        ring.classList.add('border-2', 'border-[#9F2089]');
+        ring.classList.remove('border', 'border-gray-200');
+        lbl.classList.add('font-extrabold', 'meesho-text');
+        lbl.classList.remove('font-semibold', 'text-gray-700');
       } else {
-        btn.classList.remove('meesho-pink', 'text-white', 'font-bold', 'shadow-sm');
-        btn.classList.add('bg-gray-100', 'text-gray-700', 'font-semibold');
+        ring.classList.remove('border-2', 'border-[#9F2089]');
+        ring.classList.add('border', 'border-gray-200');
+        lbl.classList.remove('font-extrabold', 'meesho-text');
+        lbl.classList.add('font-semibold', 'text-gray-700');
       }
     });
-    filterProducts();
-  }
-
-  function resetHome() {
-    document.getElementById('searchInput').value = '';
-    selectCategory('All');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    renderProducts();
   }
 
   function filterProducts() {
     renderProducts();
+  }
+
+  function buildProductCardHTML(p) {
+    const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+    const outOfStock = p.inStock === false;
+    return `
+      <div onclick="openProductModal('${p.id}')" class="product-card bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-xs flex flex-col cursor-pointer relative">
+        <div class="relative h-36 sm:h-40 bg-gray-50">
+          <img src="${p.image || 'https://via.placeholder.com/300?text=Arsh+Mart'}" alt="${p.name}" class="w-full h-full object-cover ${outOfStock ? 'opacity-50 grayscale' : ''}">
+          ${outOfStock ? `<span class="absolute top-2 left-2 bg-red-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded">Out of Stock</span>` : 
+            `<span class="absolute bottom-2 left-2 bg-white/90 backdrop-blur text-gray-800 text-[9px] font-bold px-2 py-0.5 rounded-md shadow-xs">${p.category}</span>`}
+        </div>
+        <div class="p-2.5 flex-1 flex flex-col justify-between">
+          <div>
+            <h4 class="text-xs font-bold text-gray-800 line-clamp-2 leading-snug">${p.name}</h4>
+            ${p.moq > 1 ? `<span class="text-[10px] text-amber-700 font-semibold block mt-0.5">Min Order: ${p.moq} pcs</span>` : ''}
+          </div>
+          <div class="mt-2">
+            <div class="flex items-baseline gap-1.5 flex-wrap">
+              <span class="text-sm font-extrabold text-gray-900">₹${p.price}</span>
+              ${p.mrp > p.price ? `<span class="text-[10px] text-gray-400 line-through">₹${p.mrp}</span>` : ''}
+              ${disc > 0 ? `<span class="text-[10px] font-bold text-green-600">${disc}% off</span>` : ''}
+            </div>
+            <div class="mt-1.5 flex items-center justify-between">
+              <span class="text-[10px] bg-purple-50 meesho-text font-bold px-1.5 py-0.5 rounded">${p.category === 'CSC Services' ? 'PDF / Print' : 'Fast Delivery'}</span>
+              <span class="text-[11px] font-extrabold meesho-text">+ Add</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   function renderProducts() {
@@ -603,38 +1117,53 @@
 
     empty.classList.add('hidden');
     grid.classList.remove('hidden');
+    grid.innerHTML = filtered.map(p => buildProductCardHTML(p)).join('');
+    safeRenderIcons();
+  }
 
-    grid.innerHTML = filtered.map(p => {
-      const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
-      const outOfStock = p.inStock === false;
-      return `
-        <div onclick="openProductModal('${p.id}')" class="product-card bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm flex flex-col cursor-pointer relative">
-          <div class="relative h-36 bg-gray-50">
-            <img src="${p.image || 'https://via.placeholder.com/300?text=Arsh+Mart'}" alt="${p.name}" class="w-full h-full object-cover ${outOfStock ? 'opacity-50 grayscale' : ''}">
-            ${outOfStock ? `<span class="absolute top-2 left-2 bg-red-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded">Out of Stock</span>` : 
-              `<span class="absolute bottom-2 left-2 bg-white/90 backdrop-blur text-gray-800 text-[9px] font-bold px-2 py-0.5 rounded-md shadow-sm">${p.category}</span>`}
-          </div>
-          <div class="p-2.5 flex-1 flex flex-col justify-between">
-            <div>
-              <h4 class="text-xs font-bold text-gray-800 line-clamp-2 leading-snug">${p.name}</h4>
-              ${p.moq > 1 ? `<span class="text-[10px] text-amber-700 font-semibold block mt-0.5">Min Order: ${p.moq} pcs</span>` : ''}
-            </div>
-            <div class="mt-2">
-              <div class="flex items-baseline gap-1.5 flex-wrap">
-                <span class="text-sm font-extrabold text-gray-900">₹${p.price}</span>
-                ${p.mrp > p.price ? `<span class="text-[10px] text-gray-400 line-through">₹${p.mrp}</span>` : ''}
-                ${disc > 0 ? `<span class="text-[10px] font-bold text-green-600">${disc}% off</span>` : ''}
-              </div>
-              <div class="mt-1.5 flex items-center justify-between">
-                <span class="text-[10px] bg-green-50 text-green-700 font-bold px-1.5 py-0.5 rounded">Free Delivery</span>
-                <span class="text-[11px] font-extrabold meesho-text">+ Add</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('');
-    lucide.createIcons();
+  // CATEGORIES VIEW (SPLIT SIDEBAR LOGIC)
+  function selectSplitCategory(cat) {
+    selectedSplitCat = cat;
+    document.querySelectorAll('.split-cat-btn').forEach(btn => {
+      const lbl = btn.querySelector('span');
+      if (btn.dataset.cat === cat) {
+        btn.classList.add('bg-white', 'border-l-4', 'border-[#9F2089]');
+        btn.classList.remove('text-gray-600');
+        if (lbl) { lbl.classList.add('font-extrabold', 'meesho-text'); lbl.classList.remove('font-semibold'); }
+      } else {
+        btn.classList.remove('bg-white', 'border-l-4', 'border-[#9F2089]');
+        btn.classList.add('text-gray-600');
+        if (lbl) { lbl.classList.remove('font-extrabold', 'meesho-text'); lbl.classList.add('font-semibold'); }
+      }
+    });
+    renderSplitCategoryGrid();
+  }
+
+  function renderSplitCategoryGrid() {
+    const grid = document.getElementById('splitCategoryGrid');
+    const heading = document.getElementById('splitCatHeading');
+    if (!grid) return;
+
+    heading.innerText = selectedSplitCat === 'All' ? 'Popular & All Items' : selectedSplitCat;
+    const filtered = selectedSplitCat === 'All' ? allProducts : allProducts.filter(p => p.category === selectedSplitCat);
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<p class="col-span-full text-xs text-gray-400 py-8 text-center">Is category mein abhi koi item nahi hai.</p>`;
+      return;
+    }
+    grid.innerHTML = filtered.map(p => buildProductCardHTML(p)).join('');
+    safeRenderIcons();
+  }
+
+  // PRODUCT DETAIL MODAL
+  function updateCscCopyHint() {
+    const selected = document.querySelector('input[name="cscCopyType"]:checked')?.value || "";
+    const hint = document.getElementById('cscCopyHintText');
+    if (selected.includes('Soft Copy')) {
+      hint.innerHTML = `✅ <b>Soft Copy:</b> Aapki service PDF format mein seedha aapke WhatsApp number par bhej di jayegi (Hard copy nahi milegi).`;
+    } else {
+      hint.innerHTML = `🖨️ <b>Hard Copy:</b> Aapki service print karke Physical Hard Copy ke roop mein di jayegi.`;
+    }
   }
 
   function openProductModal(id) {
@@ -653,6 +1182,16 @@
     document.getElementById('modalDesc').innerText = p.description || '';
     document.getElementById('modalQty').innerText = currentQty;
     document.getElementById('modalCustomNote').value = '';
+
+    const cscBox = document.getElementById('cscCopySelectorBox');
+    if (p.category === 'CSC Services') {
+      cscBox.classList.remove('hidden');
+      const radios = document.getElementsByName('cscCopyType');
+      if (radios[0]) radios[0].checked = true;
+      updateCscCopyHint();
+    } else {
+      cscBox.classList.add('hidden');
+    }
 
     const moqBadge = document.getElementById('modalMoqBadge');
     if (p.moq && p.moq > 1) {
@@ -682,7 +1221,7 @@
     }
 
     document.getElementById('productModal').classList.remove('hidden');
-    lucide.createIcons();
+    safeRenderIcons();
   }
 
   function closeProductModal() {
@@ -702,13 +1241,20 @@
   function addCurrentProductToCart() {
     if (!currentProduct) return;
     const note = document.getElementById('modalCustomNote').value.trim();
-    const existingIndex = cart.findIndex(item => item.id === currentProduct.id && item.note === note);
+    let copyFormat = "";
+    if (currentProduct.category === 'CSC Services') {
+      copyFormat = document.querySelector('input[name="cscCopyType"]:checked')?.value || "Soft Copy (PDF on WhatsApp)";
+    }
+
+    const existingIndex = cart.findIndex(item => item.id === currentProduct.id && item.note === note && item.copyFormat === copyFormat);
     if (existingIndex > -1) {
       cart[existingIndex].qty += currentQty;
     } else {
       cart.push({
         id: currentProduct.id,
         name: currentProduct.name,
+        category: currentProduct.category,
+        copyFormat: copyFormat,
         price: Number(currentProduct.price),
         moq: Number(currentProduct.moq || 1),
         qty: currentQty,
@@ -722,37 +1268,53 @@
   }
 
   function saveCart() {
-    localStorage.setItem('adm_cart', JSON.stringify(cart));
+    try {
+      localStorage.setItem('adm_cart', JSON.stringify(cart));
+    } catch (e) {}
     updateCartBadges();
   }
 
   function updateCartBadges() {
-    const count = cart.reduce((sum, i) => sum + i.qty, 0);
-    const b1 = document.getElementById('cartBadge');
-    const b2 = document.getElementById('navCartBadge');
-    if (count > 0) {
-      b1.innerText = count;
-      b2.innerText = count;
-      b1.classList.remove('hidden');
-      b2.classList.remove('hidden');
-    } else {
-      b1.classList.add('hidden');
-      b2.classList.add('hidden');
-    }
+    const count = cart.reduce((sum, i) => sum + Number(i.qty || 1), 0);
+    ['topCartBadge', 'catCartBadge'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        if (count > 0) {
+          el.innerText = count;
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      }
+    });
   }
 
   function openCart() {
-    renderCart();
-    document.getElementById('cartModal').classList.remove('hidden');
-    lucide.createIcons();
+    closeProductModal();
+    const modal = document.getElementById('cartModal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+    }
+    try {
+      renderCart();
+    } catch (err) {
+      console.error("renderCart error:", err);
+    }
+    safeRenderIcons();
   }
 
   function closeCart() {
-    document.getElementById('cartModal').classList.add('hidden');
+    const modal = document.getElementById('cartModal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.style.display = '';
+    }
   }
 
   function updateCartItemQty(idx, delta) {
     const item = cart[idx];
+    if (!item) return;
     const minQ = item.moq || 1;
     if (item.qty + delta < minQ) {
       cart.splice(idx, 1);
@@ -766,38 +1328,58 @@
   function renderCart() {
     const container = document.getElementById('cartItemsContainer');
     const checkoutSec = document.getElementById('checkoutSection');
+    if (!container || !checkoutSec) return;
 
-    if (cart.length === 0) {
+    if (!cart || cart.length === 0) {
       container.innerHTML = `
         <div class="text-center py-8">
           <i data-lucide="shopping-bag" class="w-12 h-12 text-gray-300 mx-auto mb-2"></i>
           <p class="text-sm font-bold text-gray-500">Aapka Cart Khali Hai</p>
-          <button onclick="closeCart()" class="mt-3 meesho-pink text-white text-xs font-bold px-4 py-2 rounded-xl">Shopping Karein</button>
+          <p class="text-xs text-gray-400 mt-1">Koi bhi service ya product chunein aur Add to Cart karein</p>
+          <button type="button" onclick="closeCart()" class="mt-4 meesho-pink text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow">Shopping Karein</button>
         </div>
       `;
       checkoutSec.classList.add('hidden');
-      lucide.createIcons();
+      safeRenderIcons();
       return;
     }
 
     checkoutSec.classList.remove('hidden');
     container.innerHTML = cart.map((item, idx) => `
       <div class="flex items-center gap-2.5 bg-gray-50 p-2.5 rounded-xl border border-gray-100">
-        <img src="${item.image || 'https://via.placeholder.com/80'}" class="w-14 h-14 rounded-lg object-cover bg-white">
+        <img src="${item.image || 'https://via.placeholder.com/80'}" class="w-14 h-14 rounded-lg object-cover bg-white shrink-0">
         <div class="flex-1 min-w-0">
           <h4 class="text-xs font-bold text-gray-800 truncate">${item.name}</h4>
-          ${item.note ? `<p class="text-[10px] text-purple-700 truncate">Note: ${item.note}</p>` : ''}
+          ${item.copyFormat ? `<span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-100 meesho-text mt-0.5">${item.copyFormat}</span>` : ''}
+          ${item.note ? `<p class="text-[10px] text-gray-600 truncate">Note: ${item.note}</p>` : ''}
           <p class="text-xs font-extrabold text-gray-900 mt-0.5">₹${item.price} × ${item.qty} = ₹${item.price * item.qty}</p>
         </div>
-        <div class="flex items-center bg-white border border-gray-200 rounded-lg">
-          <button onclick="updateCartItemQty(${idx}, -1)" class="px-2 py-1 text-xs font-bold text-gray-600">-</button>
+        <div class="flex items-center bg-white border border-gray-200 rounded-lg shrink-0">
+          <button type="button" onclick="updateCartItemQty(${idx}, -1)" class="px-2.5 py-1 text-xs font-bold text-gray-600">-</button>
           <span class="px-2 text-xs font-extrabold">${item.qty}</span>
-          <button onclick="updateCartItemQty(${idx}, 1)" class="px-2 py-1 text-xs font-bold text-gray-600">+</button>
+          <button type="button" onclick="updateCartItemQty(${idx}, 1)" class="px-2.5 py-1 text-xs font-bold text-gray-600">+</button>
         </div>
       </div>
     `).join('');
 
     recalculateTotals();
+  }
+
+  async function onCheckoutPhoneInput() {
+    const phone = document.getElementById('custPhone').value.replace(/\D/g, '');
+    if (phone.length === 10) {
+      try {
+        const res = await fetch(`${DB_URL}/customers/${phone}.json`);
+        const data = await res.json();
+        if (data && data.name) {
+          document.getElementById('custName').value = data.name;
+          if (data.block) document.getElementById('custBlock').value = data.block;
+          if (data.pincode) document.getElementById('custPincode').value = data.pincode;
+          if (data.address) document.getElementById('custAddress').value = data.address;
+          recalculateTotals();
+        }
+      } catch (e) {}
+    }
   }
 
   function applyCoupon() {
@@ -817,8 +1399,46 @@
     recalculateTotals();
   }
 
+  function calculateShippingCharge(subtotalAfterDiscount) {
+    const blockEl = document.getElementById('custBlock');
+    const block = blockEl ? blockEl.value : 'Chahaniya';
+    const allDigitalOrPickup = (block === 'Shop Pickup (Pakkhopur)') || 
+      (cart.length > 0 && cart.every(i => i.copyFormat && i.copyFormat.includes('Soft Copy')));
+
+    if (allDigitalOrPickup) return 0;
+
+    const mode = storeProfile.shippingMode || 'free';
+    const charge = Number(storeProfile.shippingCharge || 0);
+    const minFree = Number(storeProfile.freeShippingMin || 500);
+
+    if (mode === 'free' || charge <= 0) return 0;
+    if (mode === 'flat') return charge;
+    if (mode === 'free_above') {
+      return subtotalAfterDiscount >= minFree ? 0 : charge;
+    }
+    return 0;
+  }
+
+  function selectPaymentMode(mode) {
+    selectedPayType = mode;
+    const btnUpi = document.getElementById('btnModeUpi');
+    const btnCod = document.getElementById('btnModeCod');
+    const codBanner = document.getElementById('codRuleBanner');
+
+    if (mode === 'cod') {
+      if (btnCod) btnCod.className = "flex items-center justify-center gap-2 border-2 border-[#9F2089] bg-purple-50 text-[#9F2089] p-2.5 rounded-xl cursor-pointer font-bold text-xs";
+      if (btnUpi) btnUpi.className = "flex items-center justify-center gap-2 border border-gray-200 bg-white text-gray-700 p-2.5 rounded-xl cursor-pointer font-bold text-xs";
+      if (codBanner) codBanner.classList.remove('hidden');
+    } else {
+      if (btnUpi) btnUpi.className = "flex items-center justify-center gap-2 border-2 border-[#9F2089] bg-purple-50 text-[#9F2089] p-2.5 rounded-xl cursor-pointer font-bold text-xs";
+      if (btnCod) btnCod.className = "flex items-center justify-center gap-2 border border-gray-200 bg-white text-gray-700 p-2.5 rounded-xl cursor-pointer font-bold text-xs";
+      if (codBanner) codBanner.classList.add('hidden');
+    }
+    recalculateTotals();
+  }
+
   function recalculateTotals() {
-    const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    const subtotal = cart.reduce((sum, item) => sum + (Number(item.price || 0) * Number(item.qty || 1)), 0);
     let discount = 0;
     if (appliedCoupon) {
       if (appliedCoupon.type === 'percent') {
@@ -828,7 +1448,12 @@
       }
       if (discount > subtotal) discount = subtotal;
     }
-    const total = subtotal - discount;
+
+    const afterDisc = subtotal - discount;
+    const shipping = calculateShippingCharge(afterDisc);
+    const total = afterDisc + shipping;
+    const codAdvance = Math.ceil(total * 0.5);
+    const codBalance = total - codAdvance;
 
     document.getElementById('billSubtotal').innerText = `₹${subtotal}`;
     if (discount > 0) {
@@ -837,46 +1462,92 @@
     } else {
       document.getElementById('discountRow').classList.add('hidden');
     }
+
+    const shipEl = document.getElementById('billShipping');
+    if (shipping > 0) {
+      shipEl.innerText = `+₹${shipping}`;
+      shipEl.className = "font-bold text-amber-700";
+    } else {
+      shipEl.innerText = "FREE";
+      shipEl.className = "font-bold text-green-600";
+    }
+
     document.getElementById('billTotal').innerText = `₹${total}`;
 
-    // Dynamic UPI QR using live storeProfile.upiId
-    const upiUri = `upi://pay?pa=${encodeURIComponent(storeProfile.upiId)}&pn=${encodeURIComponent(storeProfile.storeName)}&am=${total}&cu=INR`;
+    const codAdvEl = document.getElementById('codAdvanceAmt');
+    const codBalEl = document.getElementById('codBalanceAmt');
+    if (codAdvEl) codAdvEl.innerText = `₹${codAdvance}`;
+    if (codBalEl) codBalEl.innerText = `₹${codBalance}`;
+    
+    const codRuleTextEl = document.getElementById('codRuleText');
+    if (codRuleTextEl && storeProfile.codNote && storeProfile.codNote.trim() !== "") {
+      codRuleTextEl.innerHTML = `${storeProfile.codNote} <br><b>50% Advance: ₹${codAdvance}</b> | <b>Delivery par Cash: ₹${codBalance}</b>`;
+    }
+
+    const isCod = (selectedPayType === 'cod');
+    const payableNow = isCod ? codAdvance : total;
+
+    document.getElementById('qrPayHeading').innerText = isCod 
+      ? "COD Confirm karne ke liye 50% Advance QR Scan karein:" 
+      : "Scan QR or Pay Full Amount to UPI:";
+    document.getElementById('qrPayAmount').innerText = `₹${payableNow}`;
+    document.getElementById('upiBtnAmount').innerText = `₹${payableNow}`;
+
+    const upiUri = `upi://pay?pa=${encodeURIComponent(storeProfile.upiId)}&pn=${encodeURIComponent(storeProfile.storeName)}&am=${payableNow}&cu=INR`;
     document.getElementById('dynamicQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUri)}`;
     document.getElementById('upiDeepLink').href = upiUri;
-    return { subtotal, discount, total };
+
+    return { subtotal, discount, shipping, total, codAdvance, codBalance, isCod };
   }
 
-  function toggleUpiBox() {
-    const mode = document.querySelector('input[name="payMode"]:checked').value;
-    const box = document.getElementById('upiQrBox');
-    if (mode.includes('UPI')) {
-      box.classList.remove('hidden');
-    } else {
-      box.classList.add('hidden');
-    }
-  }
-
-  async function placeOrderAndWhatsApp() {
+  function placeOrderAndWhatsApp() {
     const name = document.getElementById('custName').value.trim();
-    const phone = document.getElementById('custPhone').value.trim();
+    const phone = document.getElementById('custPhone').value.replace(/\D/g, '').trim();
     const block = document.getElementById('custBlock').value;
     const pincode = document.getElementById('custPincode').value.trim();
     const address = document.getElementById('custAddress').value.trim();
     const slotDate = document.getElementById('slotDate').value;
     const slotTime = document.getElementById('slotTime').value;
-    const payMode = document.querySelector('input[name="payMode"]:checked').value;
 
     if (!name || phone.length < 10 || !address) {
-      alert("Kripya apna Naam, 10-digit Mobile Number aur Poora Pata zaroor bharein.");
+      alert("Kripya apna 10-digit Mobile Number, Poora Naam aur Pata zaroor bharein.");
       return;
     }
 
-    const btn = document.getElementById('placeOrderBtn');
-    btn.disabled = true;
-    btn.innerText = "Saving Order...";
-
-    const { subtotal, discount, total } = recalculateTotals();
+    const { subtotal, discount, shipping, total, codAdvance, codBalance, isCod } = recalculateTotals();
+    const payMode = isCod ? "COD (50% Advance UPI Required)" : `Full Online UPI (${storeProfile.upiId})`;
     const orderId = "ADM-" + Math.floor(1000 + Math.random() * 9000);
+
+    let itemLines = cart.map((i, index) => 
+      `${index + 1}. *${i.name}* (${i.qty} x ₹${i.price}) = ₹${i.price * i.qty}` +
+      (i.copyFormat ? `\n   _Format: ${i.copyFormat}_` : '') +
+      (i.note ? `\n   _Note: ${i.note}_` : '')
+    ).join('\n');
+
+    let paySummaryLines = isCod
+      ? `💳 *Payment Mode:* COD (50% Advance UPI)\n💵 *50% Advance Pay Now:* ₹${codAdvance}\n📦 *Balance Cash on Delivery:* ₹${codBalance}\n`
+      : `💳 *Payment Mode:* ${payMode}\n`;
+
+    let waMsg = `🛍️ *NEW ORDER - ${storeProfile.storeName.toUpperCase()}*\n` +
+                `🆔 *Order ID:* ${orderId}\n` +
+                `━━━━━━━━━━━━━━━━━━━━\n` +
+                `*Items:*\n${itemLines}\n` +
+                `━━━━━━━━━━━━━━━━━━━━\n` +
+                `💰 *Item Total:* ₹${subtotal}\n` +
+                (discount > 0 ? `🎟️ *Discount (${appliedCoupon.code}):* -₹${discount}\n` : '') +
+                `🚚 *Shipping Charge:* ${shipping > 0 ? '₹' + shipping : 'FREE'}\n` +
+                `✅ *Grand Total:* *₹${total}*\n` +
+                paySummaryLines +
+                `⏰ *Preferred Slot:* ${slotDate ? `${slotDate} (${slotTime})` : slotTime}\n` +
+                `━━━━━━━━━━━━━━━━━━━━\n` +
+                `👤 *Customer:* ${name}\n` +
+                `📞 *Mobile:* ${phone}\n` +
+                `📍 *Address:* ${address}, ${block}, Chandauli - ${pincode}\n\n` +
+                `_Kripya order confirm karein (Payment screenshot / Documents niche bhej raha hoon)._`;
+
+    const cleanOwnerMob = (storeProfile.mobile || "8573851585").replace(/\D/g, '').slice(-10);
+    const waUrl = `https://wa.me/91${cleanOwnerMob}?text=${encodeURIComponent(waMsg)}`;
+
     const orderObj = {
       orderId,
       customerName: name,
@@ -886,120 +1557,289 @@
       address,
       slot: slotDate ? `${slotDate} (${slotTime})` : slotTime,
       payMode,
-      items: cart,
+      advancePaid: isCod ? codAdvance : total,
+      balanceDue: isCod ? codBalance : 0,
+      items: [...cart],
       subtotal,
       discount,
+      shipping,
       couponCode: appliedCoupon ? appliedCoupon.code : "",
       total,
       status: "Order Placed",
       createdAt: new Date().toISOString()
     };
 
-    try {
-      await fetch(`${DB_URL}/orders/${orderId}.json`, {
-        method: 'PUT',
-        body: JSON.stringify(orderObj)
-      });
-    } catch (e) {
-      console.error("Order save error:", e);
-    }
+    const customerProfileObj = {
+      phone,
+      name,
+      block,
+      pincode,
+      address,
+      updatedAt: new Date().toISOString()
+    };
 
-    let itemLines = cart.map((i, index) => 
-      `${index + 1}. *${i.name}* (${i.qty} x ₹${i.price}) = ₹${i.price * i.qty}${i.note ? `
-   _Note: ${i.note}_` : ''}`
-    ).join('
-');
+    fetch(`${DB_URL}/orders/${orderId}.json`, {
+      method: 'PUT',
+      keepalive: true,
+      body: JSON.stringify(orderObj)
+    }).catch(e => console.error("Order save err:", e));
 
-    let waMsg = `🛍️ *NEW ORDER - ${storeProfile.storeName.toUpperCase()}*
-` +
-                `🆔 *Order ID:* ${orderId}
-` +
-                `━━━━━━━━━━━━━━━━━━━━
-` +
-                `*Items:*
-${itemLines}
-` +
-                `━━━━━━━━━━━━━━━━━━━━
-` +
-                `💰 *Subtotal:* ₹${subtotal}
-` +
-                (discount > 0 ? `🎟️ *Discount (${appliedCoupon.code}):* -₹${discount}
-` : '') +
-                `✅ *Total Payable:* *₹${total}*
-` +
-                `💳 *Payment Mode:* ${payMode}
-` +
-                `⏰ *Preferred Slot:* ${orderObj.slot}
-` +
-                `━━━━━━━━━━━━━━━━━━━━
-` +
-                `👤 *Customer:* ${name}
-` +
-                `📞 *Mobile:* ${phone}
-` +
-                `📍 *Address:* ${address}, ${block}, Chandauli - ${pincode}
+    fetch(`${DB_URL}/customers/${phone}.json`, {
+      method: 'PUT',
+      keepalive: true,
+      body: JSON.stringify(customerProfileObj)
+    }).catch(e => console.error("Customer save err:", e));
 
-` +
-                `_Kripya order confirm karein (Documents/Payment screenshot niche bhej raha hoon)._`;
+    savedAccount = customerProfileObj;
+    localStorage.setItem('adm_customer_account', JSON.stringify(savedAccount));
+    syncAccountUIState();
 
     cart = [];
     appliedCoupon = null;
     saveCart();
     closeCart();
 
-    btn.disabled = false;
-    btn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i> Proceed to Buy on WhatsApp';
+    document.getElementById('successOrderId').innerText = orderId;
+    document.getElementById('successWaLink').href = waUrl;
+    document.getElementById('orderSuccessModal').classList.remove('hidden');
+    safeRenderIcons();
 
-    const cleanOwnerMob = (storeProfile.mobile || "8573851585").replace(/\D/g, '').slice(-10);
-    window.open(`https://wa.me/91${cleanOwnerMob}?text=${encodeURIComponent(waMsg)}`, '_blank');
+    window.location.href = waUrl;
   }
 
-  function openTrackModal() {
-    document.getElementById('trackModal').classList.remove('hidden');
-    lucide.createIcons();
+  function closeSuccessModal() {
+    document.getElementById('orderSuccessModal').classList.add('hidden');
   }
 
-  function closeTrackModal() {
-    document.getElementById('trackModal').classList.add('hidden');
-  }
-
-  async function searchOrders() {
-    const q = document.getElementById('trackInput').value.trim().toUpperCase();
-    const resBox = document.getElementById('trackResults');
-    if (!q) return;
-
-    resBox.innerHTML = `<p class="text-xs text-gray-500 text-center py-4">Searching orders...</p>`;
-    try {
-      const r = await fetch(`${DB_URL}/orders.json`);
-      const data = await r.json();
-      if (!data) {
-        resBox.innerHTML = `<p class="text-xs text-red-500 text-center py-4">Koi order nahi mila.</p>`;
-        return;
-      }
-      const matches = Object.values(data).filter(o => 
-        (o.orderId && o.orderId.toUpperCase() === q) || 
-        (o.customerPhone && o.customerPhone.includes(q))
-      ).reverse();
-
-      if (matches.length === 0) {
-        resBox.innerHTML = `<p class="text-xs text-red-500 text-center py-4">Is number ya Order ID se koi order nahi mila.</p>`;
-        return;
-      }
-
-      resBox.innerHTML = matches.map(o => `
-        <div class="border border-gray-200 rounded-xl p-3 bg-gray-50">
-          <div class="flex justify-between items-center">
-            <span class="text-xs font-extrabold meesho-text">${o.orderId}</span>
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-green-100 text-green-800">${o.status}</span>
-          </div>
-          <p class="text-xs font-bold text-gray-800 mt-1">${o.customerName} • ₹${o.total}</p>
-          <p class="text-[11px] text-gray-600 mt-0.5">${o.items.map(i => i.name + ' (x' + i.qty + ')').join(', ')}</p>
-          <p class="text-[10px] text-gray-400 mt-1">Date: ${new Date(o.createdAt).toLocaleDateString('en-IN')}</p>
-        </div>
-      `).join('');
-    } catch (e) {
-      resBox.innerHTML = `<p class="text-xs text-red-500 text-center py-4">Network error. Dobara koshish karein.</p>`;
+  // ==================== MY ORDERS TAB LOGIC (IMAGE 4) ====================
+  function buildVisualProgressBar(status) {
+    if (status === 'Cancelled') {
+      return `<div class="mt-2 bg-red-50 border border-red-200 text-red-700 text-xs font-bold px-3 py-2 rounded-xl text-center">❌ Order Cancelled</div>`;
     }
+    const steps = [
+      { key: 'Order Placed', label: 'Placed' },
+      { key: 'Processing / Printing', label: 'Processing / Printing' },
+      { key: 'Ready for Pickup', label: 'Ready' },
+      { key: 'Out for Delivery', label: 'On Way' },
+      { key: 'Delivered', label: 'Delivered' }
+    ];
+    let activeIdx = steps.findIndex(s => s.key === status);
+    if (activeIdx === -1) activeIdx = 0;
+
+    return `
+      <div class="mt-3 pt-2.5 border-t border-gray-200">
+        <div class="flex items-center justify-between relative">
+          ${steps.map((st, idx) => {
+            const done = idx <= activeIdx;
+            return `
+              <div class="flex flex-col items-center flex-1 z-10">
+                <div class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-extrabold ${done ? 'bg-green-600 text-white shadow-sm' : 'bg-gray-200 text-gray-500'}">
+                  ${done ? '✓' : (idx + 1)}
+                </div>
+                <span class="text-[9px] text-center mt-1 leading-tight font-bold ${done ? 'text-green-700' : 'text-gray-400'}">${st.label}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  async function loadOrdersView() {
+    const container = document.getElementById('ordersPageContainer');
+    const searchInput = document.getElementById('orderSearchInput');
+    if (savedAccount && savedAccount.phone && !searchInput.value) {
+      searchInput.value = savedAccount.phone;
+    }
+
+    container.innerHTML = `<p class="text-xs text-gray-500 text-center py-8">Loading orders...</p>`;
+    try {
+      const r = await fetch(`${DB_URL}/orders.json?t=${Date.now()}`);
+      const data = await r.json();
+      cachedOrders = data ? Object.values(data).reverse() : [];
+      filterOrdersList();
+    } catch (e) {
+      container.innerHTML = `<p class="text-xs text-red-500 text-center py-6">Network error. Dobara koshish karein.</p>`;
+    }
+  }
+
+  function filterOrdersList() {
+    const container = document.getElementById('ordersPageContainer');
+    const q = (document.getElementById('orderSearchInput').value || "").trim().toUpperCase();
+
+    let matches = [];
+    if (q) {
+      matches = cachedOrders.filter(o => 
+        (o.orderId && o.orderId.toUpperCase().includes(q)) || 
+        (o.customerPhone && o.customerPhone.includes(q)) ||
+        (o.customerName && o.customerName.toUpperCase().includes(q))
+      );
+    } else if (savedAccount && savedAccount.phone) {
+      matches = cachedOrders.filter(o => o.customerPhone && o.customerPhone.includes(savedAccount.phone));
+    }
+
+    // Empty State (Matching Image 4)
+    if (matches.length === 0) {
+      container.innerHTML = `
+        <div class="flex flex-col items-center justify-center text-center py-12 px-4">
+          <div class="w-24 h-24 rounded-full bg-purple-50 flex items-center justify-center mb-4">
+            <i data-lucide="package-search" class="w-12 h-12 meesho-text"></i>
+          </div>
+          <h3 class="font-extrabold text-base text-gray-900">You haven't placed any orders</h3>
+          <p class="text-xs text-gray-500 mt-1 max-w-xs">All your orders & live tracking will appear here. Upar apna 10-digit mobile number daal kar bhi search kar sakte hain.</p>
+          <button type="button" onclick="switchMainTab('home')" class="mt-5 meesho-pink text-white font-bold text-xs px-6 py-3 rounded-xl shadow-md">
+            View Products
+          </button>
+        </div>
+      `;
+      safeRenderIcons();
+      return;
+    }
+
+    container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">` + matches.map(o => `
+      <div class="border border-gray-200 rounded-2xl p-3.5 bg-white shadow-xs">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-extrabold meesho-text">${o.orderId}</span>
+          <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-green-100 text-green-800">${o.status}</span>
+        </div>
+        <p class="text-xs font-bold text-gray-800 mt-1">${o.customerName} • Total: ₹${o.total} ${o.shipping > 0 ? `(Incl. ₹${o.shipping} shipping)` : ''}</p>
+        ${o.balanceDue > 0 ? `<p class="text-[11px] text-amber-700 font-semibold">Advance Paid: ₹${o.advancePaid} | Balance COD: ₹${o.balanceDue}</p>` : ''}
+        <div class="text-[11px] text-gray-600 mt-1 space-y-0.5">
+          ${o.items.map(i => `<div>• ${i.name} (x${i.qty}) ${i.copyFormat ? `<span class="text-purple-700 font-semibold">[${i.copyFormat}]</span>` : ''}</div>`).join('')}
+        </div>
+        ${buildVisualProgressBar(o.status)}
+        <p class="text-[10px] text-gray-400 mt-2 text-right">Date: ${new Date(o.createdAt).toLocaleString('en-IN')}</p>
+      </div>
+    `).join('') + `</div>`;
+    safeRenderIcons();
+  }
+
+  // ==================== ACCOUNT TAB LOGIN / LOGOUT ====================
+  async function loginWithMobileAccount() {
+    const phone = document.getElementById('accMobileLookupInput').value.replace(/\D/g, '').trim();
+    if (phone.length < 10) {
+      alert("Kripya poora 10-digit Mobile Number daalein.");
+      return;
+    }
+
+    try {
+      const ts = Date.now();
+      const [custRes, ordRes] = await Promise.all([
+        fetch(`${DB_URL}/customers/${phone}.json?t=${ts}`),
+        fetch(`${DB_URL}/orders.json?t=${ts}`)
+      ]);
+      const custData = await custRes.json();
+      const ordData = await ordRes.json();
+      const myOrders = ordData ? Object.values(ordData).filter(o => o.customerPhone && o.customerPhone.includes(phone)).reverse() : [];
+
+      if (custData || myOrders.length > 0) {
+        savedAccount = custData || {
+          phone,
+          name: myOrders[0].customerName,
+          block: myOrders[0].block,
+          pincode: myOrders[0].pincode,
+          address: myOrders[0].address
+        };
+      } else {
+        savedAccount = {
+          phone,
+          name: "Customer (" + phone.slice(-4) + ")",
+          block: "Chahaniya",
+          pincode: "232109",
+          address: "Chandauli, UP"
+        };
+      }
+      localStorage.setItem('adm_customer_account', JSON.stringify(savedAccount));
+      syncAccountUIState();
+      alert("Account verified! Ab aap My Orders mein apne saare orders dekh sakte hain.");
+    } catch (e) {
+      alert("Network error. Dobara koshish karein.");
+    }
+  }
+
+  function logoutAccount() {
+    savedAccount = null;
+    localStorage.removeItem('adm_customer_account');
+    document.getElementById('accMobileLookupInput').value = '';
+    document.getElementById('orderSearchInput').value = '';
+    syncAccountUIState();
+  }
+
+
+  // ==================== EDIT PROFILE INFORMATION LOGIC ====================
+  function openEditProfileModal() {
+    const acc = savedAccount || {};
+    document.getElementById('epFullName').value = acc.name || "";
+    document.getElementById('epPhone').value = acc.phone || document.getElementById('accMobileLookupInput').value.replace(/\D/g, '') || "";
+    document.getElementById('epVillage').value = acc.village || acc.address || "";
+    document.getElementById('epRoad').value = acc.road || "";
+    document.getElementById('epLandmark').value = acc.landmark || "";
+    document.getElementById('epBlock').value = acc.block || "Chahaniya";
+    document.getElementById('epDistrict').value = acc.district || "Chandauli";
+    document.getElementById('epPincode').value = acc.pincode || "232109";
+
+    const modal = document.getElementById('editProfileModal');
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+    safeRenderIcons();
+  }
+
+  function closeEditProfileModal() {
+    const modal = document.getElementById('editProfileModal');
+    modal.classList.add('hidden');
+    modal.style.display = '';
+  }
+
+  async function saveEditedProfile() {
+    const name = document.getElementById('epFullName').value.trim();
+    const phone = document.getElementById('epPhone').value.replace(/\D/g, '').trim();
+    const village = document.getElementById('epVillage').value.trim();
+    const road = document.getElementById('epRoad').value.trim();
+    const landmark = document.getElementById('epLandmark').value.trim();
+    const block = document.getElementById('epBlock').value.trim();
+    const district = document.getElementById('epDistrict').value.trim();
+    const pincode = document.getElementById('epPincode').value.replace(/\D/g, '').trim();
+
+    if (!name || phone.length < 10 || !village) {
+      alert("Kripya Full Name, 10-digit Mobile Number aur Gaon / Mohalla zaroor bharein.");
+      return;
+    }
+
+    const btn = document.getElementById('epSaveBtn');
+    btn.innerText = "Saving...";
+    btn.disabled = true;
+
+    const fullFormattedAddr = [village, road, landmark, district].filter(Boolean).join(", ");
+    const customerProfileObj = {
+      phone,
+      name,
+      village,
+      road,
+      landmark,
+      block: block || "Chahaniya",
+      district: district || "Chandauli",
+      pincode: pincode || "232109",
+      address: fullFormattedAddr,
+      updatedAt: new Date().toISOString()
+    };
+
+    try {
+      await fetch(`${DB_URL}/customers/${phone}.json`, {
+        method: 'PUT',
+        body: JSON.stringify(customerProfileObj)
+      });
+    } catch (e) {
+      console.error("Profile save err:", e);
+    }
+
+    savedAccount = customerProfileObj;
+    localStorage.setItem('adm_customer_account', JSON.stringify(savedAccount));
+    syncAccountUIState();
+
+    btn.innerText = "Save";
+    btn.disabled = false;
+    closeEditProfileModal();
+    alert("Aapki profile aur address details safaltapoorvak save ho gayi hain!");
   }
 
   window.onload = initApp;
