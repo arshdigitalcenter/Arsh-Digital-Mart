@@ -113,14 +113,18 @@
           </button>
         </div>
 
-        <!-- CATEGORY-WISE FILTER TABS IN INVENTORY -->
-        <div class="flex gap-1.5 overflow-x-auto pb-2 mb-3 border-b border-gray-100">
+        <!-- MANUAL CATEGORY ADD / MANAGE BOX -->
+        <div class="bg-purple-50/50 border border-purple-100 rounded-xl p-2.5 mb-3 flex flex-wrap items-center gap-2">
+          <input type="text" id="newCatNameInput" placeholder="Nayi Category ka naam likhein (e.g. LIC Insurance, Stationery)..." class="flex-1 min-w-[180px] bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+          <input type="text" id="newCatImgInput" placeholder="Category Icon Photo URL (Optional)" class="w-44 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs">
+          <button type="button" onclick="addManualCategory()" class="brand-bg text-white text-xs font-bold px-3 py-1.5 rounded-lg shrink-0">+ Add Category</button>
+          <button type="button" onclick="toggleManageCategoriesBox()" class="bg-white border border-gray-200 text-gray-700 text-xs font-bold px-2.5 py-1.5 rounded-lg shrink-0">Manage</button>
+          <div id="manageCategoriesList" class="hidden w-full pt-2 border-t border-purple-100 flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- CATEGORY-WISE FILTER TABS IN INVENTORY (DYNAMIC) -->
+        <div id="adminInvCatTabs" class="flex gap-1.5 overflow-x-auto pb-2 mb-3 border-b border-gray-100">
           <button onclick="filterAdminInventory('All')" class="inv-cat-btn brand-bg text-white px-3 py-1.5 rounded-lg text-xs font-bold shrink-0" data-cat="All">All (<span id="cntAll">0</span>)</button>
-          <button onclick="filterAdminInventory('CSC Services')" class="inv-cat-btn bg-gray-100 text-gray-700 px-3 py-1.5 rounded-lg text-xs font-bold shrink-0" data-cat="CSC Services">CSC Services</button>
-          <button onclick="filterAdminInventory('Printing & Cards')" class="inv-cat-btn bg-gray-100 text-gray-700 px-3 py-1.5 rounded-lg text-xs font-bold shrink-0" data-cat="Printing & Cards">Printing & Cards</button>
-          <button onclick="filterAdminInventory('Mobile Accessories')" class="inv-cat-btn bg-gray-100 text-gray-700 px-3 py-1.5 rounded-lg text-xs font-bold shrink-0" data-cat="Mobile Accessories">Mobile Accessories</button>
-          <button onclick="filterAdminInventory('CCTV & Security')" class="inv-cat-btn bg-gray-100 text-gray-700 px-3 py-1.5 rounded-lg text-xs font-bold shrink-0" data-cat="CCTV & Security">CCTV & Security</button>
-          <button onclick="filterAdminInventory('Other')" class="inv-cat-btn bg-gray-100 text-gray-700 px-3 py-1.5 rounded-lg text-xs font-bold shrink-0" data-cat="Other">Other</button>
         </div>
 
         <div id="adminProductsList" class="divide-y divide-gray-100"></div>
@@ -145,13 +149,16 @@
           </div>
           <div>
             <label class="text-[11px] font-bold text-gray-600">Category *</label>
-            <select id="pCat" class="w-full border rounded-xl px-3 py-2 text-xs mt-1 bg-white">
-              <option value="CSC Services">CSC Services</option>
-              <option value="Printing & Cards">Printing & Cards</option>
-              <option value="Mobile Accessories">Mobile Accessories</option>
-              <option value="CCTV & Security">CCTV & Security</option>
-              <option value="Other">Other</option>
-            </select>
+            <div class="flex gap-1.5 mt-1">
+              <select id="pCat" class="flex-1 border rounded-xl px-3 py-2 text-xs bg-white font-semibold">
+                <option value="CSC Services">CSC Services</option>
+                <option value="Printing & Cards">Printing & Cards</option>
+                <option value="Mobile Accessories">Mobile Accessories</option>
+                <option value="CCTV & Security">CCTV & Security</option>
+                <option value="Other">Other</option>
+              </select>
+              <button type="button" onclick="quickAddCategoryFromModal()" title="Nayi Category Jodein" class="px-2.5 py-2 rounded-xl bg-purple-50 border border-purple-200 brand-text text-xs font-extrabold shrink-0">+ New</button>
+            </div>
           </div>
           <div class="grid grid-cols-3 gap-2">
             <div>
@@ -167,12 +174,14 @@
               <input type="number" id="pMoq" value="1" min="1" class="w-full border rounded-xl px-2.5 py-2 text-xs mt-1">
             </div>
           </div>
-          <div>
-            <label class="text-[11px] font-bold text-gray-600">Photo Upload (Gallery) ya Image URL</label>
-            <div class="flex gap-2 mt-1">
-              <input type="file" id="pFile" accept="image/*" onchange="compressImageToInput(event, 'pImgUrl', 450)" class="text-xs w-1/2 border rounded-xl p-1.5 bg-gray-50">
-              <input type="text" id="pImgUrl" placeholder="Ya Image Link paste karein" class="text-xs w-1/2 border rounded-xl px-2.5 py-1.5">
+          <div class="md:col-span-2 bg-purple-50/40 border border-purple-100 rounded-2xl p-3">
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-[11px] font-bold text-gray-700">Product Photos (5 ya usse zyada Photo Upload / URL)</label>
+              <button type="button" onclick="addAdmPhotoSlot('')" class="text-[11px] font-bold bg-white border border-purple-200 brand-text px-2.5 py-1 rounded-lg hover:bg-purple-50">+ Add More Photo</button>
             </div>
+            <div id="admPhotoSlotsContainer" class="space-y-2"></div>
+            <input type="hidden" id="pImgUrl">
+            <input type="hidden" id="pFile">
           </div>
           <div>
             <label class="text-[11px] font-bold text-gray-600">Description (Details)</label>
@@ -334,6 +343,31 @@
           </div>
         </div>
 
+          <!-- SOCIAL MEDIA LINKS FOR ACCOUNT FOOTER -->
+          <div class="md:col-span-2 bg-purple-50/50 border border-purple-200 rounded-2xl p-3.5 space-y-2.5">
+            <h3 class="text-xs font-extrabold text-purple-950">Social Media Links (Customer Account ke sabse niche Icons ke liye)</h3>
+            <p class="text-[11px] text-gray-600">Yahan dale gaye links se Account section mein YouTube, Instagram, WhatsApp aur Facebook ke icons kaam karenge. Jo khali chhodenge wo hide rahega.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-[10px] font-bold text-gray-700">YouTube Link</label>
+                <input type="url" id="profYoutube" placeholder="https://youtube.com/@yourchannel" class="w-full border rounded-xl px-3 py-2 text-xs mt-1 bg-white">
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-gray-700">Instagram Link</label>
+                <input type="url" id="profInstagram" placeholder="https://instagram.com/yourprofile" class="w-full border rounded-xl px-3 py-2 text-xs mt-1 bg-white">
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-gray-700">WhatsApp Link ya 10-digit Number</label>
+                <input type="text" id="profWhatsapp" placeholder="https://wa.me/918576851585 ya 8576851585" class="w-full border rounded-xl px-3 py-2 text-xs mt-1 bg-white">
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-gray-700">Facebook Link</label>
+                <input type="url" id="profFacebook" placeholder="https://facebook.com/yourpage" class="w-full border rounded-xl px-3 py-2 text-xs mt-1 bg-white">
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="mt-4 pt-4 border-t flex flex-wrap items-center justify-between gap-2">
           <button onclick="changeAdminPin()" class="bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5">
             <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Change Admin Security PIN
@@ -356,6 +390,8 @@
   let adminOrders = {};
   let adminCoupons = {};
   let adminBanners = {};
+  let adminCategories = {};
+  const DEFAULT_CATEGORIES_LIST = ['CSC Services', 'Printing & Cards', 'Mobile Accessories', 'CCTV & Security', 'Other'];
   let selectedAdminInvCat = 'All';
 
   let adminProfile = {
@@ -369,7 +405,11 @@
     shippingCharge: 0,
     freeShippingMin: 500,
     fullAddress: "Pakkhopur Post Kanwar Chahaniya Road Chandauli UP-232109",
-    photoUrl: ""
+    photoUrl: "",
+    youtube: "",
+    instagram: "",
+    whatsapp: "https://wa.me/918576851585",
+    facebook: ""
   };
 
   function verifyPin() {
@@ -379,7 +419,8 @@
       document.getElementById('lockScreen').classList.add('hidden');
       document.getElementById('dashboard').classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
-      loadAllAdminData();
+      initAdmPhotoSlots([]);
+    loadAllAdminData();
     } else {
       alert("Galat PIN! Kripya sahi PIN daalein.");
     }
@@ -410,17 +451,19 @@
   async function loadAllAdminData() {
     try {
       const ts = Date.now();
-      const [pRes, oRes, cRes, bRes, profRes] = await Promise.all([
+      const [pRes, oRes, cRes, bRes, profRes, catRes] = await Promise.all([
         fetch(`${DB_URL}/products.json?t=${ts}`),
         fetch(`${DB_URL}/orders.json?t=${ts}`),
         fetch(`${DB_URL}/coupons.json?t=${ts}`),
         fetch(`${DB_URL}/banners.json?t=${ts}`),
-        fetch(`${DB_URL}/profile.json?t=${ts}`)
+        fetch(`${DB_URL}/profile.json?t=${ts}`),
+        fetch(`${DB_URL}/categories.json?t=${ts}`)
       ]);
       adminProducts = (await pRes.json()) || {};
       adminOrders = (await oRes.json()) || {};
       adminCoupons = (await cRes.json()) || {};
       adminBanners = (await bRes.json()) || {};
+      adminCategories = (await catRes.json()) || {};
       const fetchedProf = await profRes.json();
       if (fetchedProf) {
         adminProfile = { ...adminProfile, ...fetchedProf };
@@ -429,6 +472,7 @@
       populateProfileForm();
       renderAdminStats();
       renderAdminOrders();
+      renderAdminCategoryControls();
       renderAdminProducts();
       renderAdminBanners();
       renderAdminCoupons();
@@ -446,6 +490,10 @@
     document.getElementById('profCodNote').value = adminProfile.codNote || "";
     document.getElementById('profFullAddr').value = adminProfile.fullAddress || "";
     document.getElementById('profPhotoUrl').value = adminProfile.photoUrl || "";
+    document.getElementById('profYoutube').value = adminProfile.youtube || "";
+    document.getElementById('profInstagram').value = adminProfile.instagram || "";
+    document.getElementById('profWhatsapp').value = adminProfile.whatsapp || "";
+    document.getElementById('profFacebook').value = adminProfile.facebook || "";
     document.getElementById('profShippingMode').value = adminProfile.shippingMode || "free";
     document.getElementById('profShippingCharge').value = adminProfile.shippingCharge || 0;
     document.getElementById('profFreeShippingMin').value = adminProfile.freeShippingMin || 500;
@@ -502,7 +550,11 @@
       shippingCharge: Number(document.getElementById('profShippingCharge').value || 0),
       freeShippingMin: Number(document.getElementById('profFreeShippingMin').value || 500),
       fullAddress: document.getElementById('profFullAddr').value.trim(),
-      photoUrl: document.getElementById('profPhotoUrl').value.trim()
+      photoUrl: document.getElementById('profPhotoUrl').value.trim(),
+      youtube: document.getElementById('profYoutube').value.trim(),
+      instagram: document.getElementById('profInstagram').value.trim(),
+      whatsapp: document.getElementById('profWhatsapp').value.trim(),
+      facebook: document.getElementById('profFacebook').value.trim()
     };
 
     await fetch(`${DB_URL}/profile.json`, {
@@ -713,6 +765,60 @@
     document.getElementById('productFormModal').classList.add('hidden');
   }
 
+  function initAdmPhotoSlots(urls = []) {
+    const container = document.getElementById('admPhotoSlotsContainer');
+    if (!container) return;
+    container.innerHTML = '';
+    const total = Math.max(5, urls.length);
+    for (let i = 0; i < total; i++) {
+      addAdmPhotoSlot(urls[i] || '');
+    }
+  }
+
+  function addAdmPhotoSlot(val = '') {
+    const container = document.getElementById('admPhotoSlotsContainer');
+    if (!container) return;
+    const idx = container.children.length + 1;
+    const uid = 'adm_ph_' + Date.now() + '_' + idx;
+    const row = document.createElement('div');
+    row.className = 'flex items-center gap-1.5 bg-white p-1.5 rounded-xl border border-gray-200';
+    row.innerHTML = `
+      <img src="${val || 'https://via.placeholder.com/40?text=' + idx}" class="w-9 h-9 rounded-lg object-contain bg-gray-50 border shrink-0">
+      <input type="text" value="${val}" placeholder="Photo ${idx} URL" oninput="this.previousElementSibling.src = this.value || 'https://via.placeholder.com/40?text=${idx}'" class="adm-prod-photo-url flex-1 min-w-0 text-xs border border-gray-200 rounded-lg px-2 py-1.5">
+      <label class="text-[10px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 px-2 py-1.5 rounded-lg cursor-pointer shrink-0">
+        📁 Upload
+        <input type="file" id="${uid}" accept="image/*" class="hidden" onchange="handleAdmSlotFile(event, this)">
+      </label>
+    `;
+    container.appendChild(row);
+  }
+
+  function handleAdmSlotFile(event, fileInp) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const MAX_W = 550;
+        const scale = Math.min(1, MAX_W / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const compressed = canvas.toDataURL('image/jpeg', 0.75);
+        const row = fileInp.closest('div');
+        const urlInp = row.querySelector('.adm-prod-photo-url');
+        const previewImg = row.querySelector('img');
+        urlInp.value = compressed;
+        previewImg.src = compressed;
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
   async function saveProduct() {
     const id = document.getElementById('editProdId').value || ('prod_' + Date.now());
     const name = document.getElementById('pName').value.trim();
@@ -720,7 +826,8 @@
     const price = Number(document.getElementById('pPrice').value);
     const mrp = Number(document.getElementById('pMrp').value || price);
     const moq = Number(document.getElementById('pMoq').value || 1);
-    const image = document.getElementById('pImgUrl').value.trim();
+    const images = [...document.querySelectorAll('.adm-prod-photo-url')].map(i => i.value.trim()).filter(Boolean);
+    const image = images[0] || document.getElementById('pImgUrl').value.trim();
     const description = document.getElementById('pDesc').value.trim();
     const docs = document.getElementById('pDocs').value.trim();
     const inStock = document.getElementById('pInStock').checked;
@@ -734,7 +841,7 @@
     btn.innerText = "Publishing...";
     btn.disabled = true;
 
-    const prodObj = { id, name, category, price, mrp, moq, image, description, docs, inStock };
+    const prodObj = { id, name, category, price, mrp, moq, image, images, description, docs, inStock };
     await fetch(`${DB_URL}/products/${id}.json`, {
       method: 'PUT',
       body: JSON.stringify(prodObj)
@@ -759,7 +866,9 @@
     document.getElementById('pPrice').value = p.price;
     document.getElementById('pMrp').value = p.mrp;
     document.getElementById('pMoq').value = p.moq || 1;
-    document.getElementById('pImgUrl').value = p.image || '';
+    const existingImgs = (Array.isArray(p.images) && p.images.length > 0) ? p.images : (p.image ? [p.image] : []);
+    initAdmPhotoSlots(existingImgs);
+    document.getElementById('pImgUrl').value = existingImgs[0] || '';
     document.getElementById('pDesc').value = p.description || '';
     document.getElementById('pDocs').value = p.docs || '';
     document.getElementById('pInStock').checked = p.inStock !== false;
@@ -777,6 +886,7 @@
     document.getElementById('pFile').value = '';
     document.getElementById('pDesc').value = '';
     document.getElementById('pDocs').value = '';
+    initAdmPhotoSlots([]);
     document.getElementById('pInStock').checked = true;
     if (window.lucide) lucide.createIcons();
   }
@@ -797,6 +907,95 @@
     delete adminProducts[id];
     renderAdminProducts();
     renderAdminStats();
+  }
+
+  function getAllMergedCategories() {
+    const customNames = Object.values(adminCategories).map(c => c.name).filter(Boolean);
+    const prodCats = Object.values(adminProducts).map(p => p.category).filter(Boolean);
+    return [...new Set([...DEFAULT_CATEGORIES_LIST, ...customNames, ...prodCats])];
+  }
+
+  function renderAdminCategoryControls() {
+    const allCats = getAllMergedCategories();
+    const tabsBox = document.getElementById('adminInvCatTabs');
+    if (tabsBox) {
+      const totalCount = Object.values(adminProducts).length;
+      tabsBox.innerHTML = `<button onclick="filterAdminInventory('All')" class="inv-cat-btn ${selectedAdminInvCat === 'All' ? 'brand-bg text-white' : 'bg-gray-100 text-gray-700'} px-3 py-1.5 rounded-lg text-xs font-bold shrink-0" data-cat="All">All (<span id="cntAll">${totalCount}</span>)</button>` +
+        allCats.map(c => `<button onclick="filterAdminInventory('${c.replace(/'/g, "\'")}')" class="inv-cat-btn ${selectedAdminInvCat === c ? 'brand-bg text-white' : 'bg-gray-100 text-gray-700'} px-3 py-1.5 rounded-lg text-xs font-bold shrink-0" data-cat="${c}">${c}</button>`).join('');
+    }
+
+    const pCatSel = document.getElementById('pCat');
+    if (pCatSel) {
+      const prevVal = pCatSel.value;
+      pCatSel.innerHTML = allCats.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (prevVal && allCats.includes(prevVal)) pCatSel.value = prevVal;
+    }
+
+    const manageList = document.getElementById('manageCategoriesList');
+    if (manageList) {
+      const customEntries = Object.entries(adminCategories);
+      if (customEntries.length === 0) {
+        manageList.innerHTML = `<span class="text-[11px] text-gray-500">Default 5 categories active hain. Upar se nayi category jodein.</span>`;
+      } else {
+        manageList.innerHTML = customEntries.map(([cid, cObj]) => `
+          <span class="inline-flex items-center gap-1.5 bg-white border border-purple-200 px-2.5 py-1 rounded-lg text-xs font-bold text-gray-800">
+            ${cObj.name}
+            <button type="button" onclick="deleteManualCategory('${cid}')" class="text-red-500 hover:text-red-700 font-extrabold">×</button>
+          </span>
+        `).join('');
+      }
+    }
+  }
+
+  function toggleManageCategoriesBox() {
+    const box = document.getElementById('manageCategoriesList');
+    if (box) box.classList.toggle('hidden');
+  }
+
+  async function addManualCategory() {
+    const nameInp = document.getElementById('newCatNameInput');
+    const imgInp = document.getElementById('newCatImgInput');
+    const name = (nameInp.value || '').trim();
+    const image = (imgInp.value || '').trim();
+    if (!name) {
+      alert("Kripya nayi Category ka naam likhein!");
+      return;
+    }
+    const id = 'cat_' + Date.now();
+    const catObj = { id, name, image };
+    await fetch(`${DB_URL}/categories/${id}.json`, {
+      method: 'PUT',
+      body: JSON.stringify(catObj)
+    });
+    adminCategories[id] = catObj;
+    nameInp.value = '';
+    imgInp.value = '';
+    renderAdminCategoryControls();
+    alert(`Category "${name}" add ho gayi! Ab yeh Customer App aur Product dropdown mein live dikhegi.`);
+  }
+
+  async function quickAddCategoryFromModal() {
+    const name = prompt("Nayi Category ka naam likhein:");
+    if (!name || !name.trim()) return;
+    const cleanName = name.trim();
+    const id = 'cat_' + Date.now();
+    const catObj = { id, name: cleanName, image: '' };
+    await fetch(`${DB_URL}/categories/${id}.json`, {
+      method: 'PUT',
+      body: JSON.stringify(catObj)
+    });
+    adminCategories[id] = catObj;
+    renderAdminCategoryControls();
+    document.getElementById('pCat').value = cleanName;
+  }
+
+  async function deleteManualCategory(cid) {
+    if (!confirm("Kya aap is custom category ko hatana chahte hain?")) return;
+    await fetch(`${DB_URL}/categories/${cid}.json`, { method: 'DELETE' });
+    delete adminCategories[cid];
+    if (selectedAdminInvCat !== 'All') selectedAdminInvCat = 'All';
+    renderAdminCategoryControls();
+    renderAdminProducts();
   }
 
   function filterAdminInventory(cat) {
